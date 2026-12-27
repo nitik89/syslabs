@@ -44,7 +44,7 @@ export function Palette({ allowed, onAdd, onClose }: { allowed?: NodeKind[]; onA
       <div className="space-y-3 border-b border-border px-3 pb-3 pt-3">
         <div className="flex items-center gap-2">
           <h2 className="text-[13px] font-semibold">Components</h2>
-          <span className="rounded-full bg-white/[0.06] px-1.5 font-mono text-[10.5px] text-muted-foreground">{total}</span>
+          <span className="rounded-full bg-white/[0.06] px-1.5 font-mono text-[11px] text-muted-foreground">{total}</span>
           {onClose && (
             <button
               type="button"
@@ -65,7 +65,7 @@ export function Palette({ allowed, onAdd, onClose }: { allowed?: NodeKind[]; onA
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search Kafka, AWS, Claude…"
-            className="h-8 w-full rounded-lg border border-input bg-white/[0.03] pl-8 pr-7 text-[12.5px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
+            className="h-8 w-full rounded-lg border border-input bg-white/[0.03] pl-8 pr-7 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -134,8 +134,8 @@ function GroupSection({
       >
         <ChevronRight className={cn("size-3.5 text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden="true" />
         <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-        <span className="flex-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</span>
-        <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[10px] text-muted-foreground">{generic.length + services.length}</span>
+        <span className="flex-1 text-[11px] font-semibold text-muted-foreground">{title}</span>
+        <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[11px] text-muted-foreground">{generic.length + services.length}</span>
       </button>
       {open && (
         <div className="space-y-1 px-1.5 pb-2.5">
@@ -148,7 +148,7 @@ function GroupSection({
           )}
           {services.length > 0 && (
             <>
-              {generic.length > 0 && <p className="px-2 pt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground/60">Services</p>}
+              {generic.length > 0 && <p className="px-2 pt-1.5 text-[11px] text-muted-foreground/60">Services</p>}
               <ul className="space-y-px">
                 {services.map((k) => (
                   <Item key={k} kind={k} onAdd={onAdd} />
@@ -183,7 +183,7 @@ function Item({ kind, onAdd }: { kind: NodeKind; onAdd: (kind: NodeKind) => void
           }
         >
           <KindIcon kind={kind} size="sm" />
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">{spec.label}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{spec.label}</span>
           {spec.vendor ? (
             <VendorMark vendor={spec.vendor} />
           ) : (
@@ -219,24 +219,24 @@ function ComponentCard({ kind }: { kind: NodeKind }) {
           <span className="block truncate text-[11px] opacity-70">{spec.short}</span>
         </span>
         {spec.vendor && (
-          <span className="shrink-0 rounded border border-current/20 px-1 py-px text-[9px] font-semibold uppercase opacity-70">
+          <span className="shrink-0 rounded border border-current/20 px-1 py-px text-[11px] font-semibold opacity-70">
             {VENDOR_STYLE[spec.vendor].text}
           </span>
         )}
       </div>
-      <p className="text-[11.5px] leading-relaxed opacity-85">{spec.description}</p>
+      <p className="text-[12px] leading-relaxed opacity-85">{spec.description}</p>
       {spec.includes && (
         <ul className="flex flex-wrap gap-1" aria-label="Built-in features">
           {spec.includes.map((f) => (
-            <li key={f} className="rounded border border-current/20 px-1.5 py-px text-[10px] font-medium opacity-80">
+            <li key={f} className="rounded border border-current/20 px-1.5 py-px text-[11px] font-medium opacity-80">
               {f}
             </li>
           ))}
         </ul>
       )}
-      <p className="font-mono text-[10.5px] opacity-70">{stats.join(" · ")}</p>
+      <p className="font-mono text-[11px] opacity-70">{stats.join(" · ")}</p>
       {kind !== spec.behavior && (
-        <p className="border-t border-current/15 pt-1.5 text-[10.5px] opacity-70">
+        <p className="border-t border-current/15 pt-1.5 text-[11px] opacity-70">
           Simulated as <span className="font-semibold">{CATALOG[spec.behavior].label}</span>
           {spec.inherentlyRedundant && !CATALOG[spec.behavior].inherentlyRedundant ? " · managed, never a single point of failure" : ""}
         </p>
@@ -246,15 +246,15 @@ function ComponentCard({ kind }: { kind: NodeKind }) {
 }
 
 const VENDOR_STYLE: Record<Vendor, { text: string; cls: string }> = {
-  AWS: { text: "AWS", cls: "text-status-warn" },
-  GCP: { text: "GCP", cls: "text-brand-blue" },
-  "Open source": { text: "OSS", cls: "text-status-ok" },
-  SaaS: { text: "SaaS", cls: "text-brand-violet" },
+  AWS: { text: "AWS", cls: "text-muted-foreground" },
+  GCP: { text: "GCP", cls: "text-muted-foreground" },
+  "Open source": { text: "OSS", cls: "text-muted-foreground" },
+  SaaS: { text: "SaaS", cls: "text-muted-foreground" },
 };
 
 function VendorMark({ vendor }: { vendor: Vendor }) {
   const v = VENDOR_STYLE[vendor];
   return (
-    <span className={cn("shrink-0 rounded px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-wide ring-1 ring-inset ring-current/25", v.cls)}>{v.text}</span>
+    <span className={cn("shrink-0 rounded px-1.5 py-px text-[11px] font-semibold ring-1 ring-inset ring-current/25", v.cls)}>{v.text}</span>
   );
 }

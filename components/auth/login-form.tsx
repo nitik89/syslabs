@@ -177,7 +177,7 @@ export function LoginForm() {
               </Button>
             )}
           </div>
-          <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="h-px flex-1 bg-border" /> or with email <span className="h-px flex-1 bg-border" />
           </div>
         </>
@@ -221,7 +221,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <p className="text-center text-[12.5px] text-muted-foreground">
+      <p className="text-center text-[13px] text-muted-foreground">
         {mode === "signin" || mode === "signup" ? (
           <button type="button" onClick={() => setMode("magic")} className="text-brand-blue hover:underline">
             Email me a sign-in link instead

@@ -17,6 +17,7 @@ const COLOR = {
   blue: 0x4ea3ff,
   cyan: 0x5fd6f2,
   violet: 0xa58bf7,
+  slate: 0x8b98b3,
   ok: 0x3fdc98,
   crit: 0xf2574d,
   dim: 0x2a3446,
@@ -27,9 +28,9 @@ const COLOR = {
 type Vec = [number, number, number];
 
 const NODES: { id: string; label: string; sub: string; pos: Vec; color: number; h: number }[] = [
-  { id: "users", label: "Shoppers", sub: "5,000 req/s", pos: [-4.8, 0, 0], color: COLOR.violet, h: 0.7 },
+  { id: "users", label: "Shoppers", sub: "5,000 req/s", pos: [-4.8, 0, 0], color: COLOR.slate, h: 0.7 },
   { id: "lb", label: "Load Balancer", sub: "", pos: [-1.6, 0, 0], color: COLOR.blue, h: 0.7 },
-  { id: "api", label: "Catalog API", sub: "", pos: [1.6, 0, 0], color: COLOR.blue, h: 0.9 },
+  { id: "api", label: "Catalog API", sub: "", pos: [1.6, 0, 0], color: COLOR.violet, h: 0.9 },
   { id: "db", label: "Products DB", sub: "max 1,000 req/s", pos: [4.8, 0, 0], color: COLOR.ok, h: 1 },
 ];
 const CACHE_POS: Vec = [3.2, 0, -3.4];

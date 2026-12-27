@@ -1,0 +1,193 @@
+{
+  "id": "ad-that-worked-too-well",
+  "order": 18,
+  "title": "The Ad That Worked Too Well",
+  "difficulty": "Easy",
+  "category": "Coinbase, February 2022",
+  "summary": "A TV ad sends millions of people to one page in the same minute, and the servers can't hand it out fast enough.",
+  "scenario": [
+    "Your company shows a QR code in the most watched TV ad of the year. Within a minute, 30,000 requests a second arrive.",
+    "Nine out of ten are for the same landing page and its images, which are identical for everyone. Your web servers send every copy themselves.",
+    "People see an error page instead of the offer. Get the page to everyone, and leave room for those who sign up."
+  ],
+  "requirements": {
+    "functional": [
+      "Show the landing page to everyone who scans the code",
+      "Let new customers sign up",
+      "Keep sign-ups in the NoSQL database"
+    ],
+    "nonFunctional": [
+      "Handle 30,000 requests/s, 90% of them for static files",
+      "Error rate at or below 1%",
+      "No single points of failure",
+      "Average latency at or below 40 ms",
+      "Cost under $1,400 / month"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "latency",
+      "label": "Average latency at or below 40 ms",
+      "metric": "avgLatencyMs",
+      "op": "<=",
+      "value": 40
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $1,400",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 1400
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "TV viewers",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "loadBalancer-1",
+          "kind": "loadBalancer",
+          "label": "Load Balancer",
+          "config": {
+            "capacity": 20000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 25
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Web servers",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 6,
+            "costPerReplica": 70
+          }
+        },
+        {
+          "id": "nosqlDb-1",
+          "kind": "nosqlDb",
+          "label": "Customers DB",
+          "config": {
+            "capacity": 5000,
+            "latencyMs": 5,
+            "replicas": 2,
+            "costPerReplica": 180
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->loadBalancer-1",
+          "source": "client-1",
+          "target": "loadBalancer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-1",
+          "source": "loadBalancer-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:appServer-1->nosqlDb-1",
+          "source": "appServer-1",
+          "target": "nosqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "loadBalancer-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 100
+      },
+      "nosqlDb-1": {
+        "x": 840,
+        "y": 100
+      }
+    }
+  },
+  "traffic": {
+    "rps": 30000,
+    "readRatio": 0.7,
+    "hotKeyFraction": 0.8,
+    "staticFraction": 0.9
+  },
+  "allowedComponents": [
+    "client",
+    "dns",
+    "cdn",
+    "loadBalancer",
+    "appServer",
+    "cache",
+    "nosqlDb",
+    "objectStorage",
+    "monitoring"
+  ],
+  "hints": [
+    "Run it. The web servers are the red part. What are they busy doing: signing people up, or sending the same page over and over?",
+    "The landing page is the same for everyone, so it doesn't have to come from your servers. Which component keeps copies of files close to people?",
+    "Add a CDN and connect TV viewers to it. It answers the 27,000 static requests a second, and your six web servers only see the other 3,000."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.4,
+      "reliability": 0.3,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 40,
+    "costBudget": 1200
+  },
+  "explanation": [
+    "When a page is the same for everyone, let a CDN serve it. It has copies in many places and is built for sudden crowds.",
+    "You could add web servers instead, but you'd need more than 20 extra for a peak that lasts minutes, and they'd have to be running before the ad starts.",
+    "What's left for your own servers is the part only they can do: sign-ups. In a real launch, also test at the expected peak beforehand and have a simple waiting page ready."
+  ],
+  "realStory": {
+    "company": "Coinbase",
+    "date": "February 2022",
+    "what": [
+      "Coinbase ran a Super Bowl ad that was only a QR code floating around the screen for 60 seconds. It led to a page offering $15 in free Bitcoin to new customers.",
+      "Coinbase said the page got more than 20 million hits in one minute. The site and app went down for some people shortly after the ad.",
+      "Its product chief said this was more traffic than they had ever seen, and that they limited traffic for a few minutes to recover."
+    ],
+    "simplified": "Coinbase didn't publish a technical report, so the design here is our own example of this kind of failure. The traffic is about a tenth of the real peak.",
+    "source": {
+      "label": "News report by Decrypt",
+      "url": "https://decrypt.co/92856/COINBASE-SUPER-BOWL"
+    }
+  }
+}

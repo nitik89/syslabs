@@ -34,6 +34,13 @@ describe("challenge data", () => {
       "photo-sharing-launch",
       "concert-ticket-drop",
       "missing-index",
+      "cache-that-kept-forgetting",
+      "ad-that-worked-too-well",
+      "fifty-times-the-players",
+      "first-monday-back",
+      "login-shares-a-database",
+      "backlog-after-the-fix",
+      "helper-that-broke-everything",
     ]);
     expect(new Set(CHALLENGES.map((c) => c.order)).size).toBe(CHALLENGES.length);
     for (const c of CHALLENGES) expect(SOLUTIONS[c.id]).toBeDefined();

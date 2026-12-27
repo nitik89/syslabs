@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Search, Target } from "lucide-react";
+import { CheckCircle2, Search, Target } from "lucide-react";
 import type { Challenge } from "@/lib/challenges/types";
 import { getRepo, type ProgressState } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -11,21 +11,14 @@ import { KindIcon } from "@/components/lab/kind-icon";
 import { CATALOG } from "@/lib/sim";
 
 export const DIFF_TONE: Record<Challenge["difficulty"], string> = {
-  Easy: "text-status-ok bg-status-ok/10 ring-status-ok/25",
-  Medium: "text-status-warn bg-status-warn/10 ring-status-warn/25",
-  Hard: "text-status-crit bg-status-crit/10 ring-status-crit/25",
+  Easy: "text-status-ok",
+  Medium: "text-status-warn",
+  Hard: "text-status-crit",
 };
 
 export function DifficultyPill({ difficulty }: { difficulty: Challenge["difficulty"] }) {
-  return <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset", DIFF_TONE[difficulty])}>{difficulty}</span>;
+  return <span className={cn("shrink-0 text-[13px] font-medium", DIFF_TONE[difficulty])}>{difficulty}</span>;
 }
-
-const PREVIEW_TINT: Record<Challenge["difficulty"], string> = {
-  Easy: "from-status-ok/[0.07]",
-  Medium: "from-status-warn/[0.07]",
-  Hard: "from-status-crit/[0.08]",
-};
-
 
 /** Loads progress once; null while loading. */
 export function useProgress(): { progress: ProgressState | null; failed: boolean } {
@@ -55,7 +48,7 @@ export function ProgressSummary({ challenges, noun }: { challenges: Challenge[];
       <div className="flex items-baseline justify-between text-xs text-muted-foreground">
         <span>Your progress</span>
         <span>
-          <span className="font-mono text-sm font-semibold text-foreground">{progress ? solved : "–"}</span> / {challenges.length} solved
+          <span className="text-sm font-semibold tabular-nums text-foreground">{progress ? solved : "–"}</span> / {challenges.length} solved
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
@@ -65,47 +58,35 @@ export function ProgressSummary({ challenges, noun }: { challenges: Challenge[];
   );
 }
 
-const CATEGORY_COLORS = ["var(--brand-blue)", "var(--brand-cyan)", "var(--brand-violet)", "var(--status-ok)", "var(--status-warn)", "var(--status-crit)"];
-/** A stable colour per category name. */
-export function categoryColor(name: string): string {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return CATEGORY_COLORS[h % CATEGORY_COLORS.length];
-}
-
 /** Build cards: the starting canvas is empty, so preview the brief instead: scale, mix and required building blocks. */
 function BuildPreview({ challenge: c }: { challenge: Challenge }) {
-  const color = categoryColor(c.category ?? "");
   const kinds = [...new Set(c.objectives.filter((o) => o.metric === "componentLoad").flatMap((o) => o.kinds ?? []))];
   const t = c.traffic;
   const stats = [
-    [t.rps >= 1000 ? `${(t.rps / 1000).toFixed(t.rps % 1000 ? 1 : 0)}k` : String(t.rps), "req/s peak"],
+    [t.rps >= 1000 ? `${(t.rps / 1000).toFixed(t.rps % 1000 ? 1 : 0)}k` : String(t.rps), "req/s"],
     [`${Math.round(t.readRatio * 100)}%`, "reads"],
     [String(c.requirements?.functional.length ?? 0), "features"],
   ];
   return (
-    <div className="relative h-[104px] overflow-hidden border-b border-border" style={{ background: `linear-gradient(135deg, color-mix(in oklch, ${color} 14%, transparent), transparent 70%)` }}>
-      <div className="bg-dots absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="relative flex h-full items-center justify-between gap-4 px-4">
-        <dl className="flex gap-4">
+    <div className="flex h-[104px] items-center justify-between gap-4 border-b border-border bg-background px-4">
+        <dl className="flex shrink-0 gap-4">
           {stats.map(([v, l]) => (
             <div key={l}>
               <dt className="sr-only">{l}</dt>
-              <dd className="font-mono text-[17px] font-semibold tabular-nums">{v}</dd>
-              <dd className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{l}</dd>
+              <dd className="text-[16px] font-semibold tabular-nums">{v}</dd>
+              <dd className="text-[11px] text-muted-foreground">{l}</dd>
             </div>
           ))}
         </dl>
         {kinds.length > 0 && (
-          <ul className="flex -space-x-1.5" aria-label="Required building blocks">
+          <ul className="flex gap-1.5" aria-label="Required building blocks">
             {kinds.slice(0, 4).map((k) => (
-              <li key={k} title={CATALOG[k].label} className="rounded-lg ring-2 ring-card">
+              <li key={k} title={CATALOG[k].label} className="shrink-0">
                 <KindIcon kind={k} size="md" />
               </li>
             ))}
           </ul>
         )}
-      </div>
     </div>
   );
 }
@@ -144,7 +125,7 @@ export function ChallengeList({ challenges, filters = false }: { challenges: Cha
 
   return (
     <div className="space-y-5">
-      {failed && <p className="text-xs text-destructive">Couldn&apos;t read your progress. Scores are hidden, but challenges still work.</p>}
+      {failed && <p className="text-xs text-destructive">Couldn&apos;t read your progress. Scores are hidden, but every problem still works.</p>}
       {filters && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter problems">
           <label className="relative min-w-52 flex-1 sm:max-w-xs">
@@ -177,7 +158,7 @@ export function ChallengeList({ challenges, filters = false }: { challenges: Cha
                 aria-checked={difficulty === d}
                 onClick={() => setDifficulty(d)}
                 className={cn(
-                  "h-full rounded-md px-2.5 text-[12.5px] font-medium transition-colors",
+                  "h-full rounded-md px-2.5 text-[13px] font-medium transition-colors",
                   difficulty === d ? "bg-white/[0.1] text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -190,7 +171,7 @@ export function ChallengeList({ challenges, filters = false }: { challenges: Cha
             <option value="Unsolved">Unsolved</option>
             <option value="Solved">Solved</option>
           </select>
-          <span className="ml-auto font-mono text-[11.5px] text-muted-foreground">
+          <span className="ml-auto text-[13px] tabular-nums text-muted-foreground">
             {shown.length} of {challenges.length}
           </span>
         </div>
@@ -204,46 +185,32 @@ export function ChallengeList({ challenges, filters = false }: { challenges: Cha
               <Link
                 href={pathOf(c)}
                 className={cn(
-                  "surface surface-hover group flex h-full flex-col overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  rec?.passed && "border-status-ok/25",
+                  "surface surface-hover flex h-full flex-col overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  rec?.passed && "border-status-ok/30",
                 )}
               >
                 {c.mode === "build" ? (
                   <BuildPreview challenge={c} />
                 ) : (
-                  <div className={cn("border-b border-border bg-gradient-to-br to-transparent to-70%", PREVIEW_TINT[c.difficulty])}>
-                    <MiniArch graph={c.startingDesign.graph} positions={c.startingDesign.positions} className="h-[76px]" />
+                  <div className="border-b border-border bg-background">
+                    <MiniArch graph={c.startingDesign.graph} positions={c.startingDesign.positions} className="h-[104px]" />
                   </div>
                 )}
-                <div className="flex flex-1 flex-col gap-1.5 px-4 pb-3.5 pt-3">
-                  <div className="flex items-center justify-between gap-2">
-                    {c.mode === "build" && c.category ? (
-                      <span
-                        className="rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold"
-                        style={{ color: categoryColor(c.category), background: `color-mix(in oklch, ${categoryColor(c.category)} 14%, transparent)` }}
-                      >
-                        {c.category}
-                      </span>
-                    ) : (
-                      <span className="font-mono text-[11px] text-muted-foreground">#{String(c.order).padStart(2, "0")}</span>
-                    )}
-                    {rec?.passed ? (
-                      <span className="flex items-center gap-1 rounded-full bg-status-ok/12 px-2 py-0.5 text-[11px] font-medium text-status-ok">
-                        <CheckCircle2 className="size-3" aria-hidden="true" /> Solved · {rec.bestScore}
-                      </span>
-                    ) : rec ? (
-                      <span className="font-mono text-[11px] text-muted-foreground">best {rec.bestScore}</span>
-                    ) : null}
-                  </div>
+                <div className="flex flex-1 flex-col gap-1 p-4">
                   <h2 className="line-clamp-1 text-[15px] font-semibold tracking-tight" title={c.summary}>
                     {c.title}
                   </h2>
-                  <div className="mt-auto flex items-center justify-between pt-1 text-[11.5px] text-muted-foreground">
+                  {c.mode !== "build" && <p className="line-clamp-2 text-[13px] leading-snug text-muted-foreground">{c.summary}</p>}
+                  <div className="mt-auto flex items-center gap-3 pt-1 text-[13px] text-muted-foreground">
                     <DifficultyPill difficulty={c.difficulty} />
-                    <span className="flex items-center gap-0.5 font-medium text-brand-blue opacity-80 transition-opacity group-hover:opacity-100">
-                      {progress === null ? "Open" : rec?.passed ? "Review" : rec ? "Continue" : "Start"}
-                      <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                    </span>
+                    {c.category && <span className="truncate">{c.category}</span>}
+                    {rec?.passed ? (
+                      <span className="ml-auto flex shrink-0 items-center gap-1 text-status-ok">
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" /> Solved, {rec.bestScore}
+                      </span>
+                    ) : rec ? (
+                      <span className="ml-auto shrink-0 tabular-nums">Best {rec.bestScore}</span>
+                    ) : null}
                   </div>
                 </div>
               </Link>

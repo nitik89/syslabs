@@ -14,14 +14,17 @@
 
 | | |
 | --- | --- |
-| **52 problems** | 16 *challenges* (fix a broken system that's failing in production) and 36 *build* problems (design a product from scratch: shopping app, chat, food delivery, digital wallet, short-video feed…). |
+| **One learning path** | 89 steps in six stages, each one *Read*, *Fix* or *Design*. Home always shows the next step. |
+| **59 problems** | 14 to *fix* (a broken system that's failing in production), 7 based on real outages, and 38 to *design* from scratch (shopping app, chat, food delivery, digital wallet, short-video feed…). |
+| **Real outages** | GitHub 2026, AWS 2025, OpenAI 2024 and four more, simplified. Fix it first, then read what really happened, with a link to the source. |
 | **Tests on every problem** | Visible tests on every run, plus two hidden tests on Submit: a 30% viral spike and a cache restart. |
-| **30 lessons** | Design foundations with an animated diagram, a deep dive, a worked example, trade-offs, common mistakes and interview tips. |
+| **30 lessons** | A diagram, key ideas and a worked example, with a deeper part folded away for later. |
 | **8 mock interviews** | 45 minutes, timed: requirements, estimates, a design, and a twist halfway through. Scorecard against the E4/E5/E6 bar. |
+| **Interview plan** | Give a date and your time per day: each day gets its steps, and the last days are for review. |
+| **Estimation drills** | Five quick number questions with new numbers each round, and the working after each answer. |
 | **73 flashcards** | Spaced repetition (1, 3, 7, 16, 35 days). |
-| **Roadmap** | Six stages from foundations to advanced, each ending in a checkpoint problem. |
 | **110+ components** | 26 building blocks and 86 real services (AWS, Redis, Kafka, PostgreSQL, Claude…), each with plain-language explanations. |
-| **Guided tours** | A site tour on the first visit, a workspace tour on the first problem, and *Solve it with me*: a real problem solved live on the canvas. |
+| **Guided tours** | A site tour you can open from the landing page or the **?** button, a workspace tour on the first problem, and *Solve it with me*: a real problem solved live on the canvas. |
 | **Community** | Accounts (Google, GitHub, email), streaks, XP, public profiles, a leaderboard of server-verified scores, and shareable designs. |
 | **Light and dark themes**, phones and tablets | |
 
@@ -31,7 +34,7 @@
 
 ### 1. Start with the problem, see it failing
 
-Fix-it challenges open with the broken system already running. The pager alert sits above the problem; components turn amber or red under load and the console shows which tests fail and why.
+Fix problems open with the broken system already running. The alert sits above the problem; components turn amber or red under load and the console shows which tests fail and why.
 
 ![Workspace: the problem on the left, the failing system on the canvas, test results and charts in the console](docs/screenshots/workspace.png)
 
@@ -49,7 +52,7 @@ Every component explains itself **in plain words** (what it is, an everyday comp
 
 ### 3. Change the traffic: from a quiet night to going viral
 
-The scenario dropdown in the toolbar switches the load (**Quiet night, Normal day, Lunch rush, Launch day, Gone viral**). The **Traffic** panel sets reads, writes and static files per second, hot keys, contended writes and AI share. On problem pages it's a *what-if*: Submit always grades against the brief.
+The scenario dropdown (**More tools** in the toolbar) switches the load (**Quiet night, Normal day, Lunch rush, Launch day, Gone viral**). The **Traffic** panel sets reads, writes and static files per second, hot keys, contended writes and AI share. On problem pages it's a *what-if*: Submit always grades against the brief.
 
 ![The Traffic panel with reads, writes and presets](docs/screenshots/traffic-panel.png)
 
@@ -59,7 +62,7 @@ The scenario dropdown in the toolbar switches the load (**Quiet night, Normal da
 
 ![The run console in 3D](docs/screenshots/run-3d.png)
 
-### 5. Never stuck: tours, a guided solve, articles
+### 5. Never stuck: tours, a guided solve, lessons
 
 The workspace tour shows every gesture with a small animation and a concrete example. **Solve it with me** builds a real fix on the canvas: diagnose, add a cache, run (still failing), make it bigger, run again (green). Then you press Submit.
 
@@ -67,7 +70,7 @@ The workspace tour shows every gesture with a small animation and a concrete exa
 | --- | --- |
 | ![Tour step: adding a component, with an animation](docs/screenshots/workspace-tour.png) | ![Guided solve: the database back under its limit](docs/screenshots/guided-solve.png) |
 
-Each problem's **Articles** tab links the Learn lessons it relies on.
+Each problem's **Lessons** tab links the lessons it relies on.
 
 ### 6. Learn the ideas
 
@@ -77,11 +80,11 @@ Each problem's **Articles** tab links the Learn lessons it relies on.
 
 ### 7. Practise
 
-| Challenges | Build problems |
+| Fix a system | Design a system |
 | --- | --- |
 | ![Challenge cards](docs/screenshots/challenges.png) | ![Build problem cards with categories](docs/screenshots/build.png) |
 
-| Roadmap | Mock interviews | Flashcards |
+| Learning path | Mock interviews | Flashcards |
 | --- | --- | --- |
 | ![Roadmap](docs/screenshots/roadmap.png) | ![Mock interviews](docs/screenshots/interviews.png) | ![Flashcards](docs/screenshots/flashcards.png) |
 
@@ -95,7 +98,7 @@ Each problem's **Articles** tab links the Learn lessons it relies on.
 
 On phones the workspace switches between **Problem / Design / Results**; tablets get an icon rail; touch screens get bigger connection handles.
 
-### First visit
+### The site tour
 
 ![The welcome tour](docs/screenshots/site-tour.png)
 
@@ -103,11 +106,11 @@ On phones the workspace switches between **Problem / Design / Results**; tablets
 
 ## Run it locally
 
-Requires **Node 22+** (developed on Node 24).
+Requires **Node 22+** (developed on Node 24; `nvm use` picks it up from `.nvmrc`). Nothing else to set up.
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3000 (the next free port if 3000 is taken)
 ```
 
 Without Supabase settings the app runs in **guest mode**: everything works and saves in the browser; sign-in, sharing and the leaderboard are hidden. To enable accounts, see [docs/accounts-setup.md](docs/accounts-setup.md).
@@ -115,8 +118,9 @@ Without Supabase settings the app runs in **guest mode**: everything works and s
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server |
-| `npm test` | Unit tests (Vitest): simulator, scoring, every problem's reference solution, lessons, grading, storage (288 tests) |
-| `npm run e2e` | Browser tests (Playwright, your installed Chrome) against a production build (13 tests). `E2E_PORT=3000 npm run e2e` reuses a running dev server instead |
+| `npm run check` | Types, lint and unit tests in one go; run it before pushing |
+| `npm test` | Unit tests (Vitest): simulator, scoring, every problem's reference solution, lessons, grading, storage (399 tests) |
+| `npm run e2e` | Browser tests (Playwright, your installed Chrome) against a production build (16 tests). `E2E_PORT=3000 npm run e2e` reuses a running dev server instead |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run build` / `npm start` | Production build / serve it |
@@ -145,7 +149,7 @@ components/
 data/                problems (JSON), lessons, diagrams, deep dives, flashcards, roadmap, component guide
 lib/
   sim/               the simulator: engine, catalog of components, 60-second timeline
-  challenges/        scoring, test cases, hidden tests, articles
+  challenges/        scoring, test cases, hidden tests, related lessons
   grading/           server-side grading for verified scores
   storage/           local and Supabase storage behind one interface
 supabase/            SQL migrations and branded auth email templates

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, BookOpen, Calculator, CheckCircle2, Clock, ListChecks, Play, RotateCcw, Send, Zap } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BookOpen, Calculator, CheckCircle2, Clock, ListChecks, Lock, PanelLeft, Play, RotateCcw, Send, Zap } from "lucide-react";
 import { toast } from "sonner";
 import type { MockInterview } from "@/data/interviews";
 import type { Challenge } from "@/lib/challenges/types";
@@ -20,9 +20,12 @@ import {
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Designer } from "@/components/lab/designer";
+import { ResizeHandle, usePanelWidth } from "@/components/lab/resize-handle";
 
 type Stage = "brief" | "requirements" | "estimates" | "twist";
 const TWIST_AT_MIN = 30;
+/** Starting width of the brief in px. Narrow on purpose: the canvas is where the work happens. */
+const BRIEF_WIDTH = 300;
 
 interface Saved {
   startedAt: number;
@@ -43,10 +46,10 @@ function LinesInput({ id, label, hint, value, onChange }: { id: string; label: s
       <label htmlFor={id} className="text-[13px] font-semibold">
         {label}
       </label>
-      <p className="text-[11.5px] text-muted-foreground">{hint}</p>
+      <p className="text-[12px] text-muted-foreground">{hint}</p>
       <textarea
         id={id}
-        rows={5}
+        rows={9}
         value={value.join("\n")}
         onChange={(e) => onChange(e.target.value.split("\n"))}
         placeholder="One per line"
@@ -63,13 +66,13 @@ function ScorecardView({ card, interview, problem, onRetry }: { card: Scorecard;
       <Link href="/interview" className="flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-3.5" /> All mock interviews
       </Link>
-      <header className="surface flex flex-wrap items-center gap-6 rounded-3xl p-6">
+      <header className="surface flex flex-wrap items-center gap-6 rounded-2xl p-6">
         <div className="flex size-24 flex-col items-center justify-center rounded-full border-4 border-brand-blue/30">
           <span className="text-3xl font-semibold tabular-nums">{card.total}</span>
-          <span className="font-mono text-[10px] text-muted-foreground">/ 100</span>
+          <span className="font-mono text-[11px] text-muted-foreground">/ 100</span>
         </div>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Mock interview · {problem.title}</p>
+          <p className="text-[11px] text-muted-foreground">Mock interview · {problem.title}</p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Performance: <span className={tone}>{card.level === "Not yet" ? "not yet at the bar" : `${card.level} bar`}</span>
           </h1>
@@ -89,7 +92,7 @@ function ScorecardView({ card, interview, problem, onRetry }: { card: Scorecard;
             <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div className={cn("h-full rounded-full", p.score >= 80 ? "bg-status-ok" : p.score >= 50 ? "bg-status-warn" : "bg-status-crit")} style={{ width: `${p.score}%` }} />
             </div>
-            <ul className="space-y-0.5 text-[12.5px] text-muted-foreground">
+            <ul className="space-y-0.5 text-[13px] text-muted-foreground">
               {p.notes.map((n) => (
                 <li key={n}>· {n}</li>
               ))}
@@ -117,6 +120,10 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
   const [stage, setStage] = useState<Stage>("brief");
   const [now, setNow] = useState(() => Date.now());
   const [card, setCard] = useState<Scorecard | null>(null);
+  // Desktop: the brief can be hidden or dragged wider, so the canvas or the writing gets the room.
+  const [briefOpen, setBriefOpen] = useState(true);
+  const briefWidth = usePanelWidth({ min: 260, max: 640 });
+  const briefRef = useRef<HTMLElement>(null);
   const docRef = useRef<DesignDoc | null>(null);
   const twistTraffic = useMemo(() => twistScenario(problem, interview.twist).traffic, [problem, interview.twist]);
 
@@ -170,6 +177,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
     persist({ ...saved, twisted: true, doc: { ...doc, traffic: { ...twistTraffic } } });
     setDesignKey((k) => k + 1);
     setStage("twist");
+    setBriefOpen(true); // the twist is explained there
     toast.warning(`Twist: ${interview.twist.title}`, { description: interview.twist.prompt, duration: 10000 });
   }, [saved, persist, twistTraffic, interview.twist]);
 
@@ -245,13 +253,14 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
           <ArrowLeft className="size-3.5" /> All mock interviews
         </Link>
         <header className="space-y-2">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-blue">Mock interview · target {interview.level}</p>
           <h1 className="text-3xl font-semibold tracking-tight">Design {problem.title}</h1>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">{problem.summary}</p>
+          <p className="text-[15px] leading-relaxed text-muted-foreground">
+            {problem.summary} This interview targets {interview.level}.
+          </p>
         </header>
         <section className="surface space-y-4 rounded-2xl p-6">
           <h2 className="text-[15px] font-semibold">How it works</h2>
-          <ol className="space-y-2.5 text-[13.5px]">
+          <ol className="space-y-2.5 text-[14px]">
             {[
               [ListChecks, "Requirements", "Write the functional and non-functional requirements yourself. Nothing is given."],
               [Calculator, "Estimates", "Estimate peak requests per second and the read share."],
@@ -271,7 +280,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
               );
             })}
           </ol>
-          <p className="rounded-lg bg-white/[0.03] px-3 py-2 font-mono text-[11.5px] text-muted-foreground">
+          <p className="rounded-lg bg-white/[0.03] px-3 py-2 font-mono text-[12px] text-muted-foreground">
             Scored: requirements 15% · estimation 15% · design 40% · twist 20% · time 10%. 85+ meets the E6 bar, 70+ E5, 55+ E4.
           </p>
           <Button size="lg" onClick={start}>
@@ -287,13 +296,21 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
     { id: "brief", label: "Brief" },
     { id: "requirements", label: "Requirements" },
     { id: "estimates", label: "Estimates" },
-    { id: "twist", label: saved.twisted ? "Twist" : "Twist 🔒", locked: !saved.twisted },
+    { id: "twist", label: "Twist", locked: !saved.twisted },
   ];
   const setAnswers = (a: Partial<InterviewAnswers>) => persist({ ...saved, answers: { ...saved.answers, ...a } });
 
   const panel = (
-    <aside className="h-full shrink-0 overflow-hidden bg-sidebar/40 lg:h-auto lg:w-[340px] lg:border-r lg:border-border">
-      <div className="flex h-full min-h-0 flex-col">
+    <aside
+      ref={briefRef}
+      className={cn(
+        "relative h-full shrink-0 overflow-hidden bg-sidebar lg:h-auto lg:w-[var(--brief-w)] lg:overflow-visible lg:border-r lg:border-border",
+        !briefOpen && "lg:hidden",
+      )}
+      style={{ ["--brief-w" as string]: `${briefWidth.width ?? BRIEF_WIDTH}px` }}
+    >
+      <ResizeHandle label="Resize brief panel" getWidth={() => briefRef.current?.offsetWidth ?? BRIEF_WIDTH} onResize={briefWidth.setWidth} onReset={briefWidth.reset} />
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
         <div role="tablist" aria-label="Interview" className="flex shrink-0 border-b border-border px-2">
           {tabs.map((t) => (
             <button
@@ -303,11 +320,12 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
               disabled={t.locked}
               onClick={() => setStage(t.id)}
               className={cn(
-                "relative h-10 px-2.5 text-[12.5px] font-medium text-muted-foreground transition-colors enabled:hover:text-foreground disabled:opacity-50",
-                stage === t.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary",
+                "relative h-10 whitespace-nowrap px-2 text-[13px] font-medium text-muted-foreground transition-colors enabled:hover:text-foreground disabled:opacity-50",
+                stage === t.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-blue",
               )}
             >
               {t.label}
+              {t.locked && <Lock className="ml-1 inline size-3" aria-label="(locked)" />}
             </button>
           ))}
         </div>
@@ -316,7 +334,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
             <>
               <h2 className="text-[15px] font-semibold">{problem.title}</h2>
               {problem.scenario.map((p) => (
-                <p key={p} className="text-[13.5px] leading-relaxed text-foreground/90">
+                <p key={p} className="text-[14px] leading-relaxed text-foreground/90">
                   {p}
                 </p>
               ))}
@@ -345,7 +363,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
           )}
           {stage === "estimates" && (
             <>
-              <p className="text-[12.5px] text-muted-foreground">Back-of-envelope from the brief. Within 25% (load) and 10 points (read share) scores full marks.</p>
+              <p className="text-[13px] text-muted-foreground">Back-of-envelope from the brief. Within 25% (load) and 10 points (read share) scores full marks.</p>
               <label className="block space-y-1.5">
                 <span className="text-[13px] font-semibold">Peak requests per second</span>
                 <input
@@ -382,7 +400,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
               <p className="flex items-center gap-2 text-[14px] font-semibold text-status-warn">
                 <AlertTriangle className="size-4" aria-hidden="true" /> {interview.twist.title}
               </p>
-              <p className="text-[13.5px] leading-relaxed">{interview.twist.prompt}</p>
+              <p className="text-[14px] leading-relaxed">{interview.twist.prompt}</p>
               {interview.twist.kind === "traffic" && (
                 <p className="font-mono text-[12px] text-muted-foreground">
                   Peak is now {twistTraffic.rps.toLocaleString("en-US")} req/s. Run shows the new load.
@@ -396,23 +414,35 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
   );
 
   return (
-    <div className="flex h-[calc(100dvh-6.5rem)] flex-none flex-col overflow-hidden md:h-[calc(100dvh-3rem)]">
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-none flex-col overflow-hidden md:h-dvh">
       <Designer
         key={designKey}
         initial={saved.doc}
         allowedKinds={problem.allowedComponents}
         trafficLocked
         specsLocked
+        settingsClosed
         onDocChange={onDocChange}
         leftPanel={panel}
+        canvasOverlay={({ getDoc }) =>
+          // Gone as soon as there is a second component: by then the reader has found the controls.
+          getDoc().graph.nodes.length <= 1 && (
+            <p className="pointer-events-none absolute inset-x-4 bottom-6 z-10 text-center text-[13px] text-muted-foreground max-lg:hidden">
+              Add a component, drag from the dot on its edge to connect it, and double-click it for settings.
+            </p>
+          )
+        }
         header={(ctx) => (
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-sidebar/80 px-3 py-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-sidebar px-3 py-2">
             <Link href="/interview" className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Leave interview">
               <ArrowLeft />
             </Link>
-            <span className="rounded-md bg-brand-violet/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-brand-violet">Mock · {interview.level}</span>
+            <Button variant="outline" size="sm" className="max-lg:hidden" onClick={() => setBriefOpen((o) => !o)} aria-expanded={briefOpen}>
+              <PanelLeft /> {briefOpen ? "Hide brief" : "Show brief"}
+            </Button>
             <h1 className="min-w-0 truncate text-[15px] font-semibold tracking-tight">{problem.title}</h1>
-            {saved.twisted && <span className="rounded-md bg-status-warn/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-status-warn">Twist: {interview.twist.title}</span>}
+            <span className="shrink-0 text-[13px] text-muted-foreground max-sm:hidden">{interview.level} mock interview</span>
+            {saved.twisted && <span className="rounded-md bg-status-warn/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-status-warn">Twist: {interview.twist.title}</span>}
             <div className="ml-auto flex items-center gap-2">
               <span
                 className={cn("flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 font-mono text-[13px] tabular-nums", remaining < 5 * 60000 && "border-status-crit/50 text-status-crit")}
@@ -423,7 +453,7 @@ export function InterviewSession({ interview, problem }: { interview: MockInterv
               <Button variant="outline" size="sm" onClick={() => ctx.run()}>
                 <Play /> Run
               </Button>
-              <Button size="sm" onClick={() => void finish()}>
+              <Button variant="outline" size="sm" onClick={() => void finish()}>
                 <CheckCircle2 /> Finish interview
               </Button>
             </div>

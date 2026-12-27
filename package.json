@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm test",
     "e2e": "playwright test",
     "docs:components": "node scripts/gen-components-doc.mjs"
   },

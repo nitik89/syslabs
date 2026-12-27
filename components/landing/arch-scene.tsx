@@ -26,15 +26,29 @@ export interface ArchState {
 }
 
 const STATUS_COLOR: Record<NodeStatus, number> = { idle: 0x4b5568, ok: 0x3fdc98, warn: 0xf5c451, crit: 0xf2574d };
+/** Same families as the canvas icons. Stores are a deeper cyan than caches, which the flow dots look for by colour. */
 const KIND_COLOR: Partial<Record<string, number>> = {
-  client: 0xa58bf7,
+  client: 0x8b98b3,
+  appServer: 0xa58bf7,
+  serverless: 0xa58bf7,
+  worker: 0xa58bf7,
+  llm: 0xa58bf7,
+  fineTune: 0xa58bf7,
+  ciPipeline: 0xa58bf7,
+  containerRegistry: 0xa58bf7,
+  queue: 0xf286cf,
+  websocketGateway: 0xf286cf,
+  redisLock: 0x8b98b3,
+  zookeeper: 0x8b98b3,
+  monitoring: 0x8b98b3,
+  codeRepo: 0x8b98b3,
   cache: 0x5fd6f2,
   cdn: 0x5fd6f2,
-  queue: 0xf5c451,
-  stream: 0xf5c451,
-  sqlDb: 0x3fdc98,
-  nosqlDb: 0x3fdc98,
-  objectStore: 0x3fdc98,
+  sqlDb: 0x3fb4cf,
+  nosqlDb: 0x3fb4cf,
+  timeseriesDb: 0x3fb4cf,
+  search: 0x3fb4cf,
+  objectStorage: 0x3fb4cf,
 };
 const DEFAULT_COLOR = 0x4ea3ff;
 

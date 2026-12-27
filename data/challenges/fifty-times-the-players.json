@@ -1,0 +1,193 @@
+{
+  "id": "fifty-times-the-players",
+  "order": 19,
+  "title": "Fifty Times the Players",
+  "difficulty": "Medium",
+  "category": "Pokémon GO, July 2016",
+  "summary": "You planned for 200 requests a second and prepared for 1,000. On launch day you get 10,000.",
+  "scenario": [
+    "Your phone game launches today. You planned for 200 requests a second, and to be safe you prepared for five times that.",
+    "Players love it. You're getting 10,000 a second: fifty times the plan. Every catch and every step is also a write to the database.",
+    "Players can't log in. Rebuild the backend so it carries this load, and survives losing any one part."
+  ],
+  "requirements": {
+    "functional": [
+      "Let players load the map and their profile",
+      "Save every catch and every move",
+      "Keep the game running if one component fails"
+    ],
+    "nonFunctional": [
+      "Handle 10,000 requests/s, 60% reads and 40% writes",
+      "Error rate at or below 1%",
+      "No single points of failure",
+      "Average latency at or below 55 ms",
+      "Cost under $2,000 / month"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "latency",
+      "label": "Average latency at or below 55 ms",
+      "metric": "avgLatencyMs",
+      "op": "<=",
+      "value": 55
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $2,000",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 2000
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "Players",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "loadBalancer-1",
+          "kind": "loadBalancer",
+          "label": "Load Balancer",
+          "config": {
+            "capacity": 20000,
+            "latencyMs": 1,
+            "replicas": 1,
+            "costPerReplica": 25
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Game servers",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 1,
+            "costPerReplica": 70
+          }
+        },
+        {
+          "id": "sqlDb-1",
+          "kind": "sqlDb",
+          "label": "World DB",
+          "config": {
+            "capacity": 1000,
+            "latencyMs": 8,
+            "replicas": 1,
+            "costPerReplica": 200
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->loadBalancer-1",
+          "source": "client-1",
+          "target": "loadBalancer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-1",
+          "source": "loadBalancer-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:appServer-1->sqlDb-1",
+          "source": "appServer-1",
+          "target": "sqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "loadBalancer-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 100
+      },
+      "sqlDb-1": {
+        "x": 840,
+        "y": 100
+      }
+    }
+  },
+  "traffic": {
+    "rps": 10000,
+    "readRatio": 0.6,
+    "hotKeyFraction": 0.6,
+    "staticFraction": 0
+  },
+  "allowedComponents": [
+    "client",
+    "loadBalancer",
+    "appServer",
+    "cache",
+    "queue",
+    "worker",
+    "sqlDb",
+    "nosqlDb",
+    "monitoring"
+  ],
+  "hints": [
+    "There are two problems, one behind the other. Fix the game servers first and run again: what turns red next?",
+    "4,000 writes a second is too many for one SQL primary, and copies only help with reads. Which kind of database spreads writes over many machines?",
+    "Use about 10 game servers, 2 load balancers and a NoSQL database with 3 replicas in place of the SQL one. Leave spare room for the hidden spike test."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.4,
+      "reliability": 0.3,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 50,
+    "costBudget": 1700
+  },
+  "explanation": [
+    "Game servers hold no data, so you can add as many as you need. That part is quick to grow, and it's the first thing to run out here.",
+    "The database is harder. A SQL database sends every write to one primary, so copies don't help with 4,000 writes a second. A database that splits data over many machines does.",
+    "Nobody can predict a 50 times surprise. What you can do is choose parts that grow by adding more of them, so a surprise means turning a number up and not a redesign."
+  ],
+  "realStory": {
+    "company": "Pokémon GO (Niantic)",
+    "date": "July 2016",
+    "what": [
+      "Niantic and Google planned for a certain amount of traffic and estimated a worst case of about 5 times that. Players brought 50 times the plan.",
+      "Within 15 minutes of launching in Australia and New Zealand, traffic was already well past what they expected, with the US launch planned for the next day.",
+      "The game had stability problems at launch, and engineers worked through them one by one. Two choices helped: the game ran in containers, so they could add machines, and its main database (Cloud Datastore) was built to spread out."
+    ],
+    "simplified": "The real game already used a database that spreads out. We start you with a single SQL database, so you can see why that choice matters.",
+    "source": {
+      "label": "Google Cloud's account of the launch",
+      "url": "https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud"
+    }
+  }
+}

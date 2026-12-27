@@ -60,7 +60,7 @@ function NodeShape({ n }: { n: DiagramNode }) {
   const fill = `color-mix(in oklch, ${c} ${n.solid ? 85 : 12}%, var(--card))`;
   const x = n.x - w / 2;
   const y = n.y - h / 2;
-  const textColor = n.solid ? "var(--primary-foreground)" : "var(--foreground)";
+  const textColor = n.solid ? "var(--sidebar-primary-foreground)" : "var(--foreground)";
   const shape = (() => {
     switch (n.shape) {
       case "db":
@@ -150,8 +150,8 @@ export function LessonDiagram({ diagram, id }: { diagram: Diagram; id: string })
             return (
               <g key={z.label}>
                 <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={14} fill={`color-mix(in oklch, ${c} 5%, transparent)`} stroke={c} strokeOpacity={0.45} strokeDasharray="5 5" />
-                <text x={z.x + 12} y={z.y + 20} fontSize={11} fontWeight={700} letterSpacing={1.2} fill={c} fontFamily="var(--font-geist-mono), monospace">
-                  {z.label.toUpperCase()}
+                <text x={z.x + 12} y={z.y + 20} fontSize={12} fontWeight={600} fill={c}>
+                  {z.label}
                 </text>
               </g>
             );

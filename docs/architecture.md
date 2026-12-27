@@ -26,13 +26,15 @@ Supabase
 | Path | What's there |
 | --- | --- |
 | `app/` | Routes. `layout.tsx` sets fonts, the theme boot script, auth and the app shell. Dynamic pages (`/learn/[id]`, `/challenges/[id]`, `/u/[username]`, `/d/[id]`…) read their params inside `<Suspense>` (Next 16 Cache Components). `api/grade/route.ts` is the only server endpoint. |
-| `components/shell/` | App shell: sidebar (full on desktop, icon rail on tablets and canvases), phone bottom tab bar, stats bar, theme toggle, command menu (⌘K), site tour. |
+| `components/shell/` | App shell: six sections from `nav.ts` (sidebar on desktop, icon rail on tablets and canvases, bottom bar on phones), tabs inside a section, stats bar, theme toggle, command menu (⌘K), site tour. |
 | `components/lab/` | The designer: canvas (`designer.tsx`), component node, palette, inspector, `component-settings.tsx`, traffic panel and scenario switch, run console, 3D tab. |
-| `components/challenges/` | Problem workspace (`challenge-client.tsx`), problem panel (tabs, articles), test results, tours and the guided solve, problem lists. |
+| `components/challenges/` | Problem workspace (`challenge-client.tsx`), problem panel (tabs, lessons), test results, tours and the guided solve, problem lists. |
 | `components/learn/`, `components/landing/` | Lesson diagrams (SVG), 3D scenes (three.js). |
 | `components/interview/`, `review/`, `roadmap/`, `progress/`, `community/`, `auth/` | Mock interviews, flashcards, roadmap, dashboard and progress, leaderboard/profiles/shared designs, sign-in. |
 | `data/` | Content: problems (`challenges/*.json`, `designs/*.json`), lessons, diagrams, deep dives, flashcards, interviews, roadmap, component guide. |
 | `lib/sim/` | The simulator (see [simulator.md](simulator.md)). |
+| `lib/path.ts` | The learning path as numbered Read, Fix and Design steps: what's done and what's next. Home, the path page, lessons and problems all use it. |
+| `lib/plan.ts`, `lib/drills.ts` | The interview plan (path steps spread over days) and the estimation questions. |
 | `lib/challenges/` | Scoring, test cases, hidden tests, related lessons. |
 | `lib/interview/` | Mock-interview scorecard. |
 | `lib/grading/` | Server-side grading (pure) and the client helper that calls it. |
@@ -53,7 +55,7 @@ Supabase
 
 `getRepo()` returns a repository over a **switching driver**:
 
-- **Guests:** `localStorage` keys (`progress`, `designs`, `draft:*`, `cards`, `interviews`).
+- **Guests:** `localStorage` keys (`progress`, `designs`, `draft:*`, `cards`, `interviews`, `lessons`, `plan`, `drills`).
 - **Signed in:** the same keys as rows in Supabase `user_data` (one row per key, row-level security: owner only).
 - **First sign-in on a browser:** guest data is merged into the account (best score per problem, union of designs, days and cards).
 

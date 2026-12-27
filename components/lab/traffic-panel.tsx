@@ -50,7 +50,7 @@ function RateField({ label, hint, value, max, tone, onChange }: { label: string;
             value={Math.round(value)}
             onChange={(e) => onChange(Math.min(max, Math.max(0, Number(e.target.value) || 0)))}
             aria-label={`${label} per second`}
-            className="h-7 w-24 rounded-md border border-border bg-background px-2 text-right font-mono text-[12.5px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-7 w-24 rounded-md border border-border bg-background px-2 text-right font-mono text-[13px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <span className="font-mono text-[11px] text-muted-foreground">/s</span>
         </span>
@@ -62,9 +62,9 @@ function RateField({ label, hint, value, max, tone, onChange }: { label: string;
         max={1000}
         value={Math.round(toPos(value) * 1000)}
         onChange={(e) => onChange(fromPos(Number(e.target.value) / 1000))}
-        className="h-2 w-full cursor-pointer accent-[var(--primary)]"
+        className="h-2 w-full cursor-pointer accent-[var(--brand-blue)]"
       />
-      <p className="text-[11.5px] leading-snug text-muted-foreground">{hint}</p>
+      <p className="text-[12px] leading-snug text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -77,7 +77,7 @@ function ShareField({ label, hint, value, onChange }: { label: string; hint: str
         <label htmlFor={id} className="text-[13px] font-medium">
           {label}
         </label>
-        <span className="font-mono text-[12.5px] tabular-nums">{Math.round(value * 100)}%</span>
+        <span className="font-mono text-[13px] tabular-nums">{Math.round(value * 100)}%</span>
       </div>
       <input
         id={id}
@@ -86,9 +86,9 @@ function ShareField({ label, hint, value, onChange }: { label: string; hint: str
         max={100}
         value={Math.round(value * 100)}
         onChange={(e) => onChange(Number(e.target.value) / 100)}
-        className="h-2 w-full cursor-pointer accent-[var(--primary)]"
+        className="h-2 w-full cursor-pointer accent-[var(--brand-blue)]"
       />
-      <p className="text-[11.5px] leading-snug text-muted-foreground">{hint}</p>
+      <p className="text-[12px] leading-snug text-muted-foreground">{hint}</p>
     </div>
   );
 }
@@ -168,7 +168,7 @@ export function ScenarioSwitch({ traffic, base, onChange }: { traffic: TrafficPr
           aria-label="Traffic scenario"
           className="absolute right-0 top-full z-50 mt-2 w-[min(300px,calc(100vw-24px))] rounded-xl border border-border bg-popover p-1.5 shadow-[0_16px_40px_-12px_var(--shadow)]"
         >
-          <p className="px-2.5 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">How busy is it?</p>
+          <p className="px-2.5 pb-1.5 pt-1 text-[11px] font-semibold text-muted-foreground">How busy is it?</p>
           {SCENARIOS.map((s) => {
             const on = active?.id === s.id;
             const SIcon = s.icon;
@@ -194,7 +194,7 @@ export function ScenarioSwitch({ traffic, base, onChange }: { traffic: TrafficPr
                     <span className="text-[13px] font-medium">{s.label}</span>
                     <span className="font-mono text-[11px] tabular-nums text-muted-foreground">×{s.factor} · {fmt(rps)}/s</span>
                   </span>
-                  <span className="block text-[11.5px] leading-snug text-muted-foreground">{s.blurb}</span>
+                  <span className="block text-[12px] leading-snug text-muted-foreground">{s.blurb}</span>
                 </span>
                 {on && <Check className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden="true" />}
               </button>
@@ -247,7 +247,7 @@ export function TrafficControls({ traffic, onChange, base }: { traffic: TrafficP
           ].map(([l, v, c]) => (
             <div key={l as string} className="rounded-xl border border-border bg-white/[0.02] px-2 py-2">
               <p className={cn("font-mono text-[16px] font-semibold tabular-nums", c as string)}>{fmt(v as number)}</p>
-              <p className="text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">{l as string}/s</p>
+              <p className="text-[11px] text-muted-foreground">{l as string}/s</p>
             </div>
           ))}
         </div>
@@ -350,10 +350,10 @@ export function TrafficPanel({ open, onClose, traffic, onChange, base }: { open:
       aria-label="Traffic"
       className="absolute inset-y-0 right-0 z-30 w-[min(92vw,340px)] overflow-y-auto border-l border-border bg-sidebar shadow-[-24px_0_48px_-24px_var(--shadow)] max-sm:inset-x-0 max-sm:top-auto max-sm:max-h-[78%] max-sm:w-auto max-sm:rounded-t-2xl max-sm:border-l-0 max-sm:border-t"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-sidebar/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-sidebar px-4 py-3">
         <div>
           <h2 className="text-[14px] font-semibold">Traffic</h2>
-          <p className="text-[11.5px] text-muted-foreground">How much load hits your design, and what kind.</p>
+          <p className="text-[12px] text-muted-foreground">How much load hits your design, and what kind.</p>
         </div>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close traffic panel">
           <X />

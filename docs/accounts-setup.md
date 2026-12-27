@@ -6,9 +6,10 @@ share, leaderboard and profile features are hidden. Setup takes about 15 minutes
 ## 1. Create the project
 
 1. Create a free project at <https://supabase.com/dashboard>.
-2. Open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql`, and run it.
-   It creates `profiles`, `user_data`, `shared_designs`, the row-level security policies, and the
-   `leaderboard` / `public_profile` functions.
+2. Open **SQL Editor** and run these two files, in this order:
+   - `supabase/migrations/0001_init.sql` creates `profiles`, `user_data`, `shared_designs`, the row-level
+     security policies, and the `leaderboard` / `public_profile` functions.
+   - `supabase/migrations/0002_verified_scores.sql` adds scores graded on the server (details at the end).
 
 ## 2. Environment variables
 
@@ -23,7 +24,7 @@ Never expose the secret / `service_role` key to the browser (no `NEXT_PUBLIC_` p
 ## 3. Auth settings (Authentication → URL Configuration)
 
 - **Site URL:** `https://syslab-blond.vercel.app`
-- **Redirect URLs:** `https://syslab-blond.vercel.app/**` and `http://localhost:3001/**`
+- **Redirect URLs:** `https://syslab-blond.vercel.app/**` and `http://localhost:3000/**`
 
 Email + password and magic links work out of the box (Authentication → Providers → Email). Supabase's
 built-in mailer is rate-limited; add custom SMTP under Authentication → Emails before real launch.

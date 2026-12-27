@@ -68,8 +68,8 @@ export function ResizeHandle({
     >
       <span
         className={cn(
-          "absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors group-hover:w-0.5 group-hover:bg-primary group-focus-visible:w-0.5 group-focus-visible:bg-primary",
-          dragging && "w-0.5 bg-primary",
+          "absolute inset-y-0 left-1/2 w-px -translate-x-1/2 transition-colors group-hover:w-0.5 group-hover:bg-brand-blue group-focus-visible:w-0.5 group-focus-visible:bg-brand-blue",
+          dragging && "w-0.5 bg-brand-blue",
         )}
       />
     </div>

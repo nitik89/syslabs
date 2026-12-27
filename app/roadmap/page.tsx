@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/page-header";
 import { RoadmapView } from "@/components/roadmap/roadmap";
 
-export const metadata: Metadata = { title: "Roadmap" };
+export const metadata: Metadata = { title: "Learning path" };
 
 export default function RoadmapPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Learning path"
-        title="Learn it by breaking it, one stage at a time"
-        description="Six stages that build on each other. Read the short lessons, then fix and build systems that use them. Each stage ends with a checkpoint problem."
+        title="Learning path"
+        description="Start at the top and take one step at a time. Each stage builds on the one before it."
       />
       <div className="mx-auto w-full max-w-[1280px] px-6 pb-12 md:px-10">
         <RoadmapView />

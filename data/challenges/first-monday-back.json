@@ -1,0 +1,229 @@
+{
+  "id": "first-monday-back",
+  "order": 20,
+  "title": "The First Monday Back",
+  "difficulty": "Medium",
+  "category": "Slack, January 2021",
+  "summary": "Everyone returns from the holidays at once. The network hub is full, and adding servers automatically stops too early.",
+  "scenario": [
+    "You run a work chat app. After two quiet weeks, everyone opens it on the same Monday morning, and traffic jumps to 14,000 requests a second.",
+    "All traffic passes through one network hub that can carry 10,000. Behind it, web servers are added automatically, but someone set the limit to 6.",
+    "Messages aren't going through. Fix both limits, so that a busy Monday is just a Monday."
+  ],
+  "requirements": {
+    "functional": [
+      "Send and load messages for every workspace",
+      "Add web servers automatically when it gets busy",
+      "Keep working if any one component fails"
+    ],
+    "nonFunctional": [
+      "Handle 14,000 requests/s, 70% reads",
+      "Error rate at or below 1%",
+      "No single points of failure (including the network hub)",
+      "Average latency at or below 60 ms",
+      "Cost under $2,000 / month, including the servers added automatically"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "latency",
+      "label": "Average latency at or below 60 ms",
+      "metric": "avgLatencyMs",
+      "op": "<=",
+      "value": 60
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $2,000",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 2000
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "Workspaces",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "apiGateway-1",
+          "kind": "apiGateway",
+          "label": "Network hub",
+          "config": {
+            "capacity": 10000,
+            "latencyMs": 3,
+            "replicas": 1,
+            "costPerReplica": 50
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Web servers",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 4,
+            "costPerReplica": 70,
+            "autoscaleMax": 6
+          }
+        },
+        {
+          "id": "cache-1",
+          "kind": "cache",
+          "label": "Message cache",
+          "config": {
+            "capacity": 50000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 60,
+            "cacheSizeGb": 16
+          }
+        },
+        {
+          "id": "nosqlDb-1",
+          "kind": "nosqlDb",
+          "label": "Messages DB",
+          "config": {
+            "capacity": 5000,
+            "latencyMs": 5,
+            "replicas": 2,
+            "costPerReplica": 180
+          }
+        },
+        {
+          "id": "monitoring-1",
+          "kind": "monitoring",
+          "label": "Dashboards",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 0,
+            "replicas": 1,
+            "costPerReplica": 30
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->apiGateway-1",
+          "source": "client-1",
+          "target": "apiGateway-1"
+        },
+        {
+          "id": "e:apiGateway-1->appServer-1",
+          "source": "apiGateway-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:appServer-1->cache-1",
+          "source": "appServer-1",
+          "target": "cache-1"
+        },
+        {
+          "id": "e:appServer-1->nosqlDb-1",
+          "source": "appServer-1",
+          "target": "nosqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "apiGateway-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 100
+      },
+      "cache-1": {
+        "x": 840,
+        "y": 20
+      },
+      "nosqlDb-1": {
+        "x": 840,
+        "y": 180
+      },
+      "monitoring-1": {
+        "x": 560,
+        "y": 300
+      }
+    }
+  },
+  "traffic": {
+    "rps": 14000,
+    "readRatio": 0.7,
+    "hotKeyFraction": 0.7,
+    "staticFraction": 0
+  },
+  "allowedComponents": [
+    "client",
+    "loadBalancer",
+    "apiGateway",
+    "appServer",
+    "cache",
+    "nosqlDb",
+    "monitoring"
+  ],
+  "hints": [
+    "Run it. Two parts are in trouble. Start with the one the traffic reaches first.",
+    "One network hub carries 10,000 requests a second and is also a single point of failure. How many do you need for 14,000, with some to spare?",
+    "Use 3 network hubs. Then double-click the web servers and raise the autoscaling limit from 6 to 20, so they can grow to the 14 or so they need."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.4,
+      "reliability": 0.3,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 55,
+    "costBudget": 1750
+  },
+  "explanation": [
+    "Requests pass through every part in a row, so the smallest one sets the limit. Making one part bigger only helps until you reach the next.",
+    "Autoscaling adds servers for you, but only up to the maximum you set. Choose that limit from the peak you want to survive, and get an alert when you come close to it.",
+    "Quiet weeks hide these problems. Before a day when everyone returns, check every limit on the path, including the network between your servers."
+  ],
+  "realStory": {
+    "company": "Slack",
+    "date": "January 2021",
+    "what": [
+      "It was the first working day of the year for many people. The cloud network links between Slack's servers became overloaded and started losing data.",
+      "The web servers spent their time waiting for slow answers, so they looked idle. Automatic scaling removed some of them, just when more were needed.",
+      "Slack then tried to add 1,200 servers in about 14 minutes. The service that sets up new servers hit limits of its own, and the broken new servers used up the maximum allowed.",
+      "The dashboards were down too, so engineers had to find the cause without them."
+    ],
+    "simplified": "We turned a long chain of events into two limits you can see and fix.",
+    "source": {
+      "label": "Slack's own report",
+      "url": "https://slack.engineering/slacks-outage-on-january-4th-2021/"
+    }
+  }
+}

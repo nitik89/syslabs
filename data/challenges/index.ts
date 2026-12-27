@@ -16,6 +16,13 @@ import inboxNeverDrains from "./inbox-never-drains.json";
 import photoSharingLaunch from "./photo-sharing-launch.json";
 import concertTicketDrop from "./concert-ticket-drop.json";
 import missingIndex from "./missing-index.json";
+import cacheThatKeptForgetting from "./cache-that-kept-forgetting.json";
+import adThatWorkedTooWell from "./ad-that-worked-too-well.json";
+import fiftyTimesThePlayers from "./fifty-times-the-players.json";
+import firstMondayBack from "./first-monday-back.json";
+import loginSharesADatabase from "./login-shares-a-database.json";
+import backlogAfterTheFix from "./backlog-after-the-fix.json";
+import helperThatBrokeEverything from "./helper-that-broke-everything.json";
 
 /**
  * Challenges are plain JSON so new ones can be added without code changes:
@@ -38,6 +45,13 @@ export const CHALLENGES: Challenge[] = ([
   photoSharingLaunch,
   concertTicketDrop,
   missingIndex,
+  cacheThatKeptForgetting,
+  adThatWorkedTooWell,
+  fiftyTimesThePlayers,
+  firstMondayBack,
+  loginSharesADatabase,
+  backlogAfterTheFix,
+  helperThatBrokeEverything,
 ] as unknown as Challenge[])
   .map((c) => ({ ...c, reference: c.reference ?? solutionFor(c.id) }))
   .sort((a, b) => a.order - b.order);

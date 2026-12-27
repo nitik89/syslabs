@@ -1,6 +1,8 @@
 import type { SimGraph, TrafficProfile } from "@/lib/sim";
 import { scheduleCard, type CardState, type Rating } from "./cards";
 import type { StorageDriver } from "./driver";
+import type { DrillRound } from "@/lib/drills";
+import { isPlan, type InterviewPlan } from "@/lib/plan";
 import { BACKUP_APP, BACKUP_VERSION, mergeDesigns, mergeProgress, type BackupFile } from "./backup";
 
 /* ------------------------------- Models ------------------------------- */
@@ -84,6 +86,9 @@ const KEYS = {
   draft: (scope: string) => `draft:${scope}`,
   cards: "cards",
   interviews: "interviews",
+  lessons: "lessons",
+  plan: "plan",
+  drills: "drills",
 };
 
 /* ----------------------------- Repository ----------------------------- */
@@ -156,6 +161,42 @@ export function createRepo(driver: StorageDriver, now: () => Date = () => new Da
       await this.markActive();
     },
 
+    /** Ids of the lessons marked as read. */
+    async getLessonsRead(): Promise<string[]> {
+      const l = await driver.get<string[]>(KEYS.lessons);
+      return Array.isArray(l) ? l : [];
+    },
+    /** Mark a lesson as read and count today as an active day. */
+    async markLessonRead(id: string): Promise<void> {
+      const l = await this.getLessonsRead();
+      if (!l.includes(id)) await driver.set(KEYS.lessons, [...l, id]);
+      await this.markActive();
+    },
+
+    /** The interview plan, or null when there isn't one. */
+    async getPlan(): Promise<InterviewPlan | null> {
+      const p = await driver.get<unknown>(KEYS.plan);
+      return isPlan(p) ? p : null;
+    },
+    /** Save the plan, or remove it with null. */
+    async setPlan(plan: InterviewPlan | null): Promise<void> {
+      if (plan) await driver.set(KEYS.plan, plan);
+      else await driver.remove(KEYS.plan);
+    },
+
+    /** Finished estimation rounds, newest first. */
+    async getDrillRounds(): Promise<DrillRound[]> {
+      const l = await driver.get<DrillRound[]>(KEYS.drills);
+      return Array.isArray(l) ? l : [];
+    },
+    /** Record a finished round and count today as an active day. */
+    async saveDrillRound(right: number, total: number): Promise<DrillRound[]> {
+      const rounds = [{ at: now().toISOString(), right, total }, ...(await this.getDrillRounds())].slice(0, 50);
+      await driver.set(KEYS.drills, rounds);
+      await this.markActive();
+      return rounds;
+    },
+
     async getProgress(): Promise<ProgressState> {
       const p = await driver.get<ProgressState>(KEYS.progress);
       if (!p || typeof p !== "object") return { ...EMPTY_PROGRESS, challenges: {}, activeDays: [] };
@@ -206,11 +247,23 @@ export function createRepo(driver: StorageDriver, now: () => Date = () => new Da
 
     async resetProgress(): Promise<void> {
       await driver.remove(KEYS.progress);
+      await driver.remove(KEYS.lessons);
+      await driver.remove(KEYS.plan); // it was built from the progress that's gone
+      await driver.remove(KEYS.drills);
     },
 
-    /** Everything worth keeping: saved designs and progress (drafts are scratch space and not included). */
+    /** Everything worth keeping: saved designs, progress, lessons read, the plan and drill rounds (drafts are scratch space and not included). */
     async exportBackup(): Promise<BackupFile> {
-      return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now().toISOString(), designs: await listDesigns(), progress: await this.getProgress() };
+      return {
+        app: BACKUP_APP,
+        version: BACKUP_VERSION,
+        exportedAt: now().toISOString(),
+        designs: await listDesigns(),
+        progress: await this.getProgress(),
+        lessons: await this.getLessonsRead(),
+        plan: await this.getPlan(),
+        drills: await this.getDrillRounds(),
+      };
     },
 
     /** Apply a validated backup. "merge" keeps the best of both; "replace" overwrites designs and progress. */
@@ -219,12 +272,24 @@ export function createRepo(driver: StorageDriver, now: () => Date = () => new Da
       const progress = mode === "replace" ? backup.progress : mergeProgress(await this.getProgress(), backup.progress);
       await driver.set(KEYS.designs, designs);
       await driver.set(KEYS.progress, progress);
+      const lessons = backup.lessons ?? [];
+      await driver.set(KEYS.lessons, mode === "replace" ? lessons : [...new Set([...(await this.getLessonsRead()), ...lessons])]);
+      const plan = backup.plan ?? null;
+      if (mode === "replace" || (plan && !(await this.getPlan()))) await this.setPlan(plan); // merging keeps the plan you already have
+      const drills = backup.drills ?? [];
+      await driver.set(KEYS.drills, mode === "replace" ? drills : mergeRounds(await this.getDrillRounds(), drills));
       return { designs: designs.length, progress };
     },
   };
 }
 
 export type Repo = ReturnType<typeof createRepo>;
+
+/** Both lists of drill rounds without duplicates, newest first. */
+export function mergeRounds(a: DrillRound[], b: DrillRound[]): DrillRound[] {
+  const byTime = new Map([...a, ...b].map((r) => [r.at, r]));
+  return [...byTime.values()].sort((x, y) => y.at.localeCompare(x.at)).slice(0, 50);
+}
 
 /* ------------------------------- Rules -------------------------------- */
 

@@ -1,0 +1,258 @@
+{
+  "id": "helper-that-broke-everything",
+  "order": 23,
+  "title": "The Helper That Broke Everything",
+  "difficulty": "Hard",
+  "category": "OpenAI, December 2024",
+  "summary": "A new monitoring tool on every server asks the same database the chat needs, thousands of times a second.",
+  "scenario": [
+    "You run an AI chat app. To understand it better, you add a small tool to every server that reports how things are going.",
+    "It worked in testing. But with thousands of servers it sends 5,000 reports a second, straight to the control database that the chat also needs to find its way.",
+    "Now the chat is down because of the tool that was meant to help. Keep the reports, but make sure that they can never block the chat."
+  ],
+  "requirements": {
+    "functional": [
+      "Answer chat requests",
+      "Collect a report from every server",
+      "Keep the chat working when reports are slow or late"
+    ],
+    "nonFunctional": [
+      "Handle 5,000 chat requests/s and 5,000 reports/s",
+      "Reports go through a queue",
+      "The queue must not grow",
+      "Error rate at or below 1%",
+      "No single points of failure",
+      "Cost under $2,700 / month"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "queue",
+      "label": "Reports go through a queue",
+      "metric": "componentLoad",
+      "op": ">=",
+      "value": 4000,
+      "kinds": [
+        "queue"
+      ]
+    },
+    {
+      "id": "backlog",
+      "label": "Queue does not grow",
+      "metric": "backlogRps",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $2,700",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 2700
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "Users and servers",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "loadBalancer-1",
+          "kind": "loadBalancer",
+          "label": "Load Balancer",
+          "config": {
+            "capacity": 20000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 25
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Chat service",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 5,
+            "costPerReplica": 70,
+            "handles": [
+              "read"
+            ]
+          }
+        },
+        {
+          "id": "appServer-2",
+          "kind": "appServer",
+          "label": "Report collector",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 5,
+            "costPerReplica": 70,
+            "handles": [
+              "write"
+            ]
+          }
+        },
+        {
+          "id": "cache-1",
+          "kind": "cache",
+          "label": "Address cache",
+          "config": {
+            "capacity": 50000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 60,
+            "cacheSizeGb": 32
+          }
+        },
+        {
+          "id": "sqlDb-1",
+          "kind": "sqlDb",
+          "label": "Control DB",
+          "config": {
+            "capacity": 1000,
+            "latencyMs": 8,
+            "replicas": 2,
+            "costPerReplica": 200
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->loadBalancer-1",
+          "source": "client-1",
+          "target": "loadBalancer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-1",
+          "source": "loadBalancer-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-2",
+          "source": "loadBalancer-1",
+          "target": "appServer-2"
+        },
+        {
+          "id": "e:appServer-1->cache-1",
+          "source": "appServer-1",
+          "target": "cache-1"
+        },
+        {
+          "id": "e:appServer-1->sqlDb-1",
+          "source": "appServer-1",
+          "target": "sqlDb-1"
+        },
+        {
+          "id": "e:appServer-2->sqlDb-1",
+          "source": "appServer-2",
+          "target": "sqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "loadBalancer-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 20
+      },
+      "appServer-2": {
+        "x": 560,
+        "y": 220
+      },
+      "cache-1": {
+        "x": 840,
+        "y": -60
+      },
+      "sqlDb-1": {
+        "x": 840,
+        "y": 120
+      }
+    }
+  },
+  "traffic": {
+    "rps": 10000,
+    "readRatio": 0.5,
+    "hotKeyFraction": 0.9,
+    "staticFraction": 0
+  },
+  "allowedComponents": [
+    "client",
+    "loadBalancer",
+    "appServer",
+    "cache",
+    "queue",
+    "worker",
+    "sqlDb",
+    "nosqlDb",
+    "timeseriesDb",
+    "monitoring"
+  ],
+  "hints": [
+    "Run it. The Control DB is far too busy. How much of its work comes from the chat, and how much from the reports?",
+    "A report can arrive a few seconds late and nobody will mind. Which component lets the collector hand it over and move on?",
+    "Remove the line from the Report collector to the Control DB. Connect it to a queue (2 replicas), then 4 workers, then a time-series database with 2 replicas."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.35,
+      "reliability": 0.35,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 45,
+    "costBudget": 2400
+  },
+  "explanation": [
+    "Extra tools aren't free. Something small that runs on every server is multiplied by the number of servers, and testing on a few won't show it.",
+    "Split the work by how urgent it is. The chat needs an answer now. Reports can wait in a queue, and go to a database made for that kind of data.",
+    "Also roll out in small steps, and watch the shared parts and not only the new tool. A cache can hide the damage for a while, until its entries run out."
+  ],
+  "realStory": {
+    "company": "OpenAI",
+    "date": "December 2024",
+    "what": [
+      "On 11 December, ChatGPT, the API and Sora were down or barely working for more than four hours.",
+      "OpenAI had added a tool to learn more about how its servers were doing. Its settings made every server run expensive requests against the system that controls the whole cluster. With thousands of servers doing this at once, that system was overwhelmed.",
+      "Services needed the same system to find each other's addresses. Cached addresses kept things going for about 20 minutes, which hid the problem while the change kept spreading.",
+      "Engineers found the cause within minutes but couldn't remove the tool, because that also needed the overloaded system."
+    ],
+    "simplified": "We use a database in place of the cluster's control system, and a queue as the fix. OpenAI removed the tool, and planned safer rollouts and less dependence on that system.",
+    "source": {
+      "label": "OpenAI's own report",
+      "url": "https://status.openai.com/incidents/ctrsv3lwd797"
+    }
+  }
+}

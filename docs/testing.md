@@ -40,7 +40,12 @@ Covered flows:
 - Build problems with requirements and a reference architecture
 - Revealing a solution
 - A mock interview end to end (requirements, estimates, twist, scorecard)
-- The guided tour (opens on the first visit, walks every step, then stays closed)
+- The beginner path (landing page → two lessons → first problem, and Home remembers)
+- Real world (newest first, the story with the solution)
+- Estimation drills (a full round, and the score is remembered)
+- The interview plan (make it, tick off a step, remove it)
+- The site tour (never opens by itself; opens from the landing page)
+- The workspace tour (opens on the first problem, walks every step, then stays closed)
 - *Solve it with me* builds the fix and the learner submits it
 
 Tests mark the tours as already seen (except the tour tests), so overlays don't block clicks.

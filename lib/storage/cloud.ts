@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { StorageError, type StorageDriver } from "./driver";
-import type { ChallengeRecord, InterviewResult, ProgressState, SavedDesign } from "./repo";
+import type { DrillRound } from "@/lib/drills";
+import { mergeRounds, type ChallengeRecord, type InterviewResult, type ProgressState, type SavedDesign } from "./repo";
 import { mergeCards, type CardState } from "./cards";
 
 /** Key-value storage in the `user_data` table, one row per key, visible only to its owner (row-level security). */
@@ -74,6 +75,12 @@ export async function migrateGuestData(local: StorageDriver, cloud: StorageDrive
   if (ld?.length) await cloud.set("designs", mergeDesigns(cd, ld));
   const [lc, cc] = await Promise.all([local.get<CardState>("cards"), cloud.get<CardState>("cards")]);
   if (lc && Object.keys(lc).length) await cloud.set("cards", mergeCards(cc, lc));
+  const [lr, cr] = await Promise.all([local.get<string[]>("lessons"), cloud.get<string[]>("lessons")]);
+  if (lr?.length) await cloud.set("lessons", [...new Set([...(cr ?? []), ...lr])]);
+  const [lpl, cpl] = await Promise.all([local.get("plan"), cloud.get("plan")]);
+  if (lpl && !cpl) await cloud.set("plan", lpl); // the account's own plan wins
+  const [ldr, cdr] = await Promise.all([local.get<DrillRound[]>("drills"), cloud.get<DrillRound[]>("drills")]);
+  if (ldr?.length) await cloud.set("drills", mergeRounds(cdr ?? [], ldr));
   const [li, ci] = await Promise.all([local.get<InterviewResult[]>("interviews"), cloud.get<InterviewResult[]>("interviews")]);
   if (li?.length) {
     const byId = new Map([...(ci ?? []), ...li].map((r) => [r.id, r]));

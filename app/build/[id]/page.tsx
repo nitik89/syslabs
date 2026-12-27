@@ -12,15 +12,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/build/[id]">): Promise<Metadata> {
   const { id } = await params;
   const d = getDesign(id);
-  return { title: d ? `Build: ${d.title}` : "Build" };
+  return { title: d ? `Design: ${d.title}` : "Design a system" };
 }
 
 async function DesignLoader({ params }: { params: PageProps<"/build/[id]">["params"] }) {
   const { id } = await params;
   const design = getDesign(id);
   if (!design) notFound();
-  const next = DESIGNS[DESIGNS.indexOf(design) + 1];
-  return <ChallengeClient challenge={design} next={next && { id: next.id, title: next.title }} />;
+  return <ChallengeClient challenge={design} />;
 }
 
 export default function BuildProblemPage({ params }: PageProps<"/build/[id]">) {

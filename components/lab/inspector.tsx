@@ -355,13 +355,13 @@ function LockedTraffic({ traffic }: { traffic: TrafficProfile }) {
           <h3 className="text-sm font-semibold">Traffic profile</h3>
           <p className="text-xs text-muted-foreground">Set by this challenge. Design for it.</p>
         </div>
-        <span className="flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground ring-1 ring-inset ring-border">
+        <span className="flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border">
           <Lock className="size-3" aria-hidden="true" /> Fixed
         </span>
       </div>
 
       <div className="surface rounded-xl p-4">
-        <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Incoming load</p>
+        <p className="text-[11px] text-muted-foreground">Incoming load</p>
         <p className="mt-1 font-mono text-[28px] font-semibold leading-none tracking-tight">
           {traffic.rps.toLocaleString()}
           <span className="ml-1.5 text-sm font-normal text-muted-foreground">rps</span>

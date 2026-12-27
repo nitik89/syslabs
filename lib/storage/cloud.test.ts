@@ -71,10 +71,18 @@ describe("cloud storage", () => {
     await cloud.set("progress", { xp: 50, activeDays: [], challenges: { x: rec("x", 70, true, 50, "2026-11-01T00:00:00Z") } });
     await local.set("progress", { xp: 30, activeDays: ["2026-11-09"], challenges: { y: rec("y", 65, false, 30, "2026-11-09T00:00:00Z") } });
     await local.set("designs", [design("d1", "2026-11-09")]);
+    await cloud.set("lessons", ["caching"]);
+    await local.set("lessons", ["caching", "queues"]);
+    await local.set("plan", { start: "2026-12-27", date: "2027-01-10", minutes: 60, days: [] });
+    await cloud.set("drills", [{ at: "2026-11-01T00:00:00Z", right: 2, total: 5 }]);
+    await local.set("drills", [{ at: "2026-11-02T00:00:00Z", right: 4, total: 5 }]);
     await migrateGuestData(local, cloud);
+    expect(await cloud.get("plan")).toMatchObject({ date: "2027-01-10" });
+    expect((await cloud.get<{ right: number }[]>("drills"))!.map((r) => r.right)).toEqual([4, 2]);
     const p = await cloud.get<ProgressState>("progress");
     expect(Object.keys(p!.challenges).sort()).toEqual(["x", "y"]);
     expect(p!.xp).toBe(80);
     expect((await cloud.get<SavedDesign[]>("designs"))!.map((d) => d.id)).toEqual(["d1"]);
+    expect(await cloud.get("lessons")).toEqual(["caching", "queues"]);
   });
 });

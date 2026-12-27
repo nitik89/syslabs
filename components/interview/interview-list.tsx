@@ -10,8 +10,6 @@ import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DifficultyPill } from "@/components/challenges/challenge-list";
 
-const LEVEL_TONE: Record<string, string> = { E4: "bg-status-ok/12 text-status-ok", E5: "bg-status-warn/12 text-status-warn", E6: "bg-status-crit/12 text-status-crit" };
-
 export function InterviewList() {
   const [history, setHistory] = useState<InterviewResult[] | null>(null);
   useEffect(() => {
@@ -32,20 +30,20 @@ export function InterviewList() {
             <li key={iv.id}>
               <Link href={`/interview/${iv.id}`} className="surface surface-hover flex h-full flex-col gap-3 rounded-2xl p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="flex items-center justify-between">
-                  <span className={cn("rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold", LEVEL_TONE[iv.level])}>Target {iv.level}</span>
+                  <span className="text-[13px] text-muted-foreground">Target {iv.level}</span>
                   <DifficultyPill difficulty={p.difficulty} />
                 </div>
                 <h2 className="text-[16px] font-semibold tracking-tight">Design {p.title}</h2>
-                <p className="line-clamp-2 text-[12.5px] text-muted-foreground">{p.summary}</p>
-                <div className="mt-auto space-y-1.5 border-t border-border pt-3 font-mono text-[11px] text-muted-foreground">
+                <p className="line-clamp-2 text-[13px] text-muted-foreground">{p.summary}</p>
+                <div className="mt-auto space-y-1.5 border-t border-border pt-3 text-[13px] text-muted-foreground">
                   <p className="flex items-center gap-1.5">
                     <Clock className="size-3" aria-hidden="true" /> {iv.minutes} minutes
                   </p>
                   <p className="flex items-center gap-1.5">
-                    <Zap className="size-3" aria-hidden="true" /> a twist at minute 30
+                    <Zap className="size-3" aria-hidden="true" /> A twist at minute 30
                   </p>
                   <p className="flex items-center justify-between">
-                    <span>{b ? `best ${b.total} · ${b.level}` : "not attempted"}</span>
+                    <span>{b ? `Best ${b.total}, ${b.level}` : "Not attempted"}</span>
                     <ArrowRight className="size-3.5 text-brand-blue" aria-hidden="true" />
                   </p>
                 </div>
@@ -76,7 +74,7 @@ export function InterviewList() {
                   </span>
                   <span className="font-mono text-[11px] text-muted-foreground">{fmtDate(h.at)}</span>
                   <span className="w-10 text-right font-mono text-[15px] font-semibold">{h.total}</span>
-                  <span className={cn("w-16 rounded-md px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold", h.level === "Not yet" ? "bg-white/[0.06] text-muted-foreground" : LEVEL_TONE[h.level])}>
+                  <span className={cn("w-16 rounded-md px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold", h.level === "Not yet" ? "bg-white/[0.06] text-muted-foreground" : "bg-brand-blue/15 text-brand-blue")}>
                     {h.level}
                   </span>
                 </li>

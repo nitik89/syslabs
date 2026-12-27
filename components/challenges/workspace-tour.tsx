@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AddDemo, CacheDemo, ConnectDemo, EditDemo, ReplicasDemo } from "./tour-demos";
+import { AddDemo, ConnectDemo, ReplicasDemo } from "./tour-demos";
 import type { DemoCommand } from "@/components/lab/designer";
 
 /** Ask the designer to open or close the components drawer, or run a guided-solve command on the canvas. */
@@ -32,81 +32,46 @@ export interface Step {
   outcome?: "fail" | "pass";
 }
 
+/** Six cards: read, add, connect, tune, run, submit. Anything else can be found while working. */
 export const TOUR_STEPS: Step[] = [
   {
     target: "problem",
     title: "Start with the problem",
-    body: "Read what the system must do, the load it must take (requests per second, read share), the latency and cost limits, and the test cases your design has to pass.",
+    body: "This is what the system must do, how much traffic it gets, and the tests it has to pass. New to an idea? The Lessons tab explains it, and Hints help when you're stuck.",
     action: "close-components",
   },
   {
-    target: "articles-tab",
-    title: "New to an idea? Read first",
-    body: "Articles links the Learn lessons this problem uses, each with a diagram and a worked example. Hints get more specific as you reveal them.",
-  },
-  {
-    target: "add-component",
-    title: "Open the component list",
-    body: "Every building block lives behind Add component: load balancers, app servers, caches, databases, queues, CDNs and real services like Redis or Kafka.",
-  },
-  {
     target: "components-drawer",
-    title: "Add a component: click or drag",
-    body: "Click a component to drop it in the middle of the canvas, or drag it to exactly where you want it. Search by name to find one fast.",
+    title: "Add a component",
+    body: "Add component opens this list. Click a part to put it on the canvas, or drag it where you want it.",
     example: "Type “redis”, then click Redis Cache.",
     demo: AddDemo,
     action: "open-components",
   },
   {
     target: "canvas",
-    title: "Connect components",
-    body: "Each component has a dot on its right (traffic out) and on its left (traffic in). Drag from a right dot to another component's left dot. Traffic flows along the arrow.",
-    example: "Drag from Catalog API → Redis Cache. The API keeps its link to the SQL Database too: it checks the cache first and goes to the database on a miss.",
+    title: "Connect it",
+    body: "Drag from the dot on the right of one component to the dot on the left of another. Requests travel along the arrow. Double-click an arrow to remove it.",
     demo: ConnectDemo,
     action: "close-components",
   },
   {
     target: "canvas",
-    title: "Scale with replicas",
-    body: "Double-click a component to open its settings. Replicas are identical copies: capacity multiplies, and losing one no longer takes you down.",
+    title: "Change its settings",
+    body: "Double-click a component to open its settings. Replicas are identical copies: more copies handle more traffic, and losing one no longer takes you down.",
     example: "App Server at 200% busy → set Replicas to 3 → 67% busy.",
     demo: ReplicasDemo,
   },
   {
-    target: "canvas",
-    title: "Tune caches and databases",
-    body: "In the same settings: a bigger cache size holds more popular items (higher hit ratio); databases have read replicas and indexes. Capacity, latency and cost per replica are fixed to real-world numbers.",
-    example: "Redis 8 GB → 32 GB lifts the hit ratio; fewer reads reach the database.",
-    demo: CacheDemo,
-  },
-  {
-    target: "canvas",
-    title: "Move, rename and remove",
-    body: "Drag a component to move it; double-click its name to rename it. To remove a component, click it and press Delete (or use Delete in its settings). To remove a connection, double-click the arrow.",
-    example: "Made a mistake? ⌘Z / Ctrl+Z undoes it.",
-    demo: EditDemo,
-  },
-  {
-    target: "traffic",
-    title: "Try different traffic",
-    body: "Change reads, writes and spikes to see where your design breaks. Submit always grades against the problem's own traffic.",
-    example: "Press Spike ×5, then Run.",
-  },
-  {
     target: "run",
     title: "Run it",
-    body: "Run pushes 60 seconds of traffic through your design. Components turn amber or red when they're overloaded, and the arrows show requests flowing.",
-  },
-  {
-    target: "console",
-    title: "Read the results",
-    body: "The console shows which tests pass, p50/p95/p99 latency, errors, cost and the busiest component, plus what to fix next.",
+    body: "Run sends 60 seconds of traffic through your design. Red parts are overloaded. The panel below shows which tests pass and what to fix next. Run as often as you like.",
   },
   {
     target: "submit",
-    title: "Submit",
-    body: "Submit grades every test, including two hidden ones (a traffic spike and a cache restart). Pass them all to solve the problem and earn XP.",
-    example: "Want to see it done end to end? Choose “Watch a full solve” below.",
+    title: "Submit when it passes",
+    body: "Submit checks every test, plus two hidden ones: a traffic spike and a cache restart. Pass them all and the problem is solved.",
+    example: "Made a mistake? ⌘Z or Ctrl+Z undoes it.",
   },
 ];
 
@@ -306,10 +271,10 @@ export function WorkspaceTour({
           </Button>
         </div>
         {step.demo && <step.demo />}
-        <p className="text-[13.5px] leading-relaxed text-muted-foreground">{step.body}</p>
+        <p className="text-[14px] leading-relaxed text-muted-foreground">{step.body}</p>
         {step.example && (
           <p
-            className={`rounded-lg border px-3 py-2 text-[12.5px] leading-relaxed ${
+            className={`rounded-lg border px-3 py-2 text-[13px] leading-relaxed ${
               step.outcome === "fail"
                 ? "border-status-crit/30 bg-status-crit/[0.07]"
                 : step.outcome === "pass"

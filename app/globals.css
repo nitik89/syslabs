@@ -17,6 +17,8 @@
   --color-brand-blue: var(--brand-blue);
   --color-brand-violet: var(--brand-violet);
   --color-brand-cyan: var(--brand-cyan);
+  --color-brand-pink: var(--brand-pink);
+  --color-on-accent: var(--on-accent);
   --color-status-ok: var(--status-ok);
   --color-status-warn: var(--status-warn);
   --color-status-crit: var(--status-crit);
@@ -59,7 +61,9 @@
 }
 
 :root {
-  /* Dark (default). Calm slate surfaces with one restrained blue accent (no neon, no glow). */
+  /* Dark (default). Blue-slate surfaces that get lighter as they come forward: canvas, sidebar, card, popover.
+     Solid bright blue is the main button, links and selection. Component families add violet, cyan and pink (kind-style.ts).
+     Green, amber and red mean health or difficulty. Charts also use amber: violet is too close to blue for colour-blind readers. */
   color-scheme: dark;
   /* Overlay ink, shade and shadow: what the white/black utilities resolve to. */
   --ink: oklch(1 0 0);
@@ -67,36 +71,38 @@
   --shadow: oklch(0 0 0);
   /* Near-black brand marks (GitHub, OpenAI...) are drawn in this so they stay visible. */
   --mono-mark: #f4f4f5;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  --background: oklch(0.145 0.008 255);
+  --background: oklch(0.17 0.014 258);
   --foreground: oklch(0.96 0.004 255);
-  --card: oklch(0.182 0.009 255);
+  --card: oklch(0.225 0.016 258);
   --card-foreground: oklch(0.96 0.004 255);
-  --popover: oklch(0.2 0.01 255);
+  --popover: oklch(0.25 0.018 258);
   --popover-foreground: oklch(0.96 0.004 255);
-  --primary: oklch(0.68 0.18 250);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.235 0.01 255);
+  --primary: var(--brand-blue);
+  --primary-foreground: var(--on-accent);
+  --secondary: oklch(0.275 0.018 258);
   --secondary-foreground: oklch(0.94 0.005 255);
-  --muted: oklch(0.225 0.009 255);
-  --muted-foreground: oklch(0.7 0.012 255);
-  --accent: oklch(0.27 0.03 250);
+  --muted: oklch(0.262 0.016 258);
+  --muted-foreground: oklch(0.74 0.014 258);
+  --accent: oklch(0.3 0.035 255);
   --accent-foreground: oklch(0.97 0.004 255);
-  --destructive: oklch(0.65 0.19 25);
-  --border: color-mix(in oklch, var(--ink) 8.5%, transparent);
-  --input: color-mix(in oklch, var(--ink) 12%, transparent);
-  --ring: oklch(0.7 0.18 250);
+  --destructive: oklch(0.7 0.2 25);
+  --border: color-mix(in oklch, var(--ink) 11%, transparent);
+  --input: color-mix(in oklch, var(--ink) 16%, transparent);
+  --ring: oklch(0.72 0.17 250);
 
-  /* Accent family. Names kept for compatibility: blue = azure (primary), cyan = sky, violet = slate indigo. */
-  --brand-blue: oklch(0.7 0.18 250);
-  --brand-violet: oklch(0.72 0.16 290);
-  --brand-cyan: oklch(0.82 0.13 215);
+  /* Accents, each bright enough to be a solid fill. --on-accent is the text and icon colour on top of any of them. */
+  --on-accent: oklch(0.17 0.02 258);
+  --brand-blue: oklch(0.72 0.17 250);
+  --brand-violet: oklch(0.74 0.15 293);
+  --brand-cyan: oklch(0.82 0.13 205);
+  --brand-pink: oklch(0.76 0.16 340);
 
   /* Health status (used by sim UI) */
   --status-ok: oklch(0.8 0.17 155);
   --status-warn: oklch(0.86 0.16 85);
-  --status-crit: oklch(0.68 0.21 25);
+  --status-crit: oklch(0.7 0.2 25);
 
   --chart-1: var(--brand-blue);
   --chart-2: var(--brand-violet);
@@ -104,18 +110,18 @@
   --chart-4: var(--status-ok);
   --chart-5: var(--status-warn);
 
-  --sidebar: oklch(0.162 0.009 255);
+  --sidebar: oklch(0.198 0.015 258);
   --sidebar-foreground: oklch(0.9 0.006 255);
   --sidebar-primary: var(--brand-blue);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--brand-blue) 14%, transparent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: color-mix(in oklch, var(--ink) 8%, transparent);
   --sidebar-accent-foreground: oklch(0.97 0.004 255);
-  --sidebar-border: color-mix(in oklch, var(--ink) 7%, transparent);
+  --sidebar-border: color-mix(in oklch, var(--ink) 9%, transparent);
   --sidebar-ring: var(--brand-blue);
 }
 
 
-/* Light theme: paper-white surfaces, slate ink, the same blue accent darkened for contrast on white. */
+/* Light theme: white surfaces, slate ink and main button, the same blue darkened for contrast on white. */
 :root.light {
   color-scheme: light;
   --ink: oklch(0.24 0.03 255);
@@ -123,37 +129,39 @@
   --shadow: oklch(0.3 0.04 255 / 28%);
   --mono-mark: #27272a;
 
-  --background: oklch(0.982 0.004 255);
+  --background: oklch(0.965 0.008 255);
   --foreground: oklch(0.2 0.015 255);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.015 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.015 255);
-  --primary: oklch(0.57 0.19 252);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.006 255);
+  --primary: var(--brand-blue);
+  --primary-foreground: var(--on-accent);
+  --secondary: oklch(0.935 0.012 255);
   --secondary-foreground: oklch(0.24 0.015 255);
-  --muted: oklch(0.955 0.006 255);
-  --muted-foreground: oklch(0.47 0.017 255);
+  --muted: oklch(0.94 0.01 255);
+  --muted-foreground: oklch(0.46 0.02 257);
   --accent: oklch(0.94 0.025 250);
   --accent-foreground: oklch(0.2 0.015 255);
-  --destructive: oklch(0.56 0.21 25);
+  --destructive: oklch(0.55 0.21 25);
   --border: oklch(0.24 0.03 255 / 11%);
   --input: oklch(0.24 0.03 255 / 17%);
-  --ring: oklch(0.57 0.19 252);
+  --ring: oklch(0.54 0.2 256);
 
-  --brand-blue: oklch(0.57 0.19 252);
-  --brand-violet: oklch(0.53 0.19 290);
-  --brand-cyan: oklch(0.58 0.12 225);
+  --on-accent: oklch(1 0 0);
+  --brand-blue: oklch(0.54 0.2 256);
+  --brand-violet: oklch(0.53 0.2 293);
+  --brand-cyan: oklch(0.53 0.1 215);
+  --brand-pink: oklch(0.55 0.2 345);
 
   --status-ok: oklch(0.58 0.15 155);
   --status-warn: oklch(0.64 0.15 65);
-  --status-crit: oklch(0.56 0.21 25);
+  --status-crit: oklch(0.55 0.21 25);
 
-  --sidebar: oklch(0.968 0.005 255);
+  --sidebar: oklch(0.985 0.004 255);
   --sidebar-foreground: oklch(0.26 0.015 255);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--brand-blue) 11%, transparent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: color-mix(in oklch, var(--ink) 8%, transparent);
   --sidebar-accent-foreground: oklch(0.2 0.015 255);
   --sidebar-border: oklch(0.24 0.03 255 / 9%);
 }
@@ -164,8 +172,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(1000px 520px at 100% -10%, color-mix(in oklch, var(--brand-blue) 7%, transparent), transparent 70%);
-    background-attachment: fixed;
   }
   html {
     @apply font-sans;
@@ -173,12 +179,6 @@
 }
 
 @layer utilities {
-  .text-gradient-brand {
-    background-image: linear-gradient(90deg, var(--brand-cyan), var(--brand-blue));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
   .bg-grid {
     background-image:
       linear-gradient(to right, color-mix(in oklch, var(--ink) 4%, transparent) 1px, transparent 1px),
@@ -189,29 +189,23 @@
     background-image: radial-gradient(color-mix(in oklch, var(--ink) 9%, transparent) 1px, transparent 1px);
     background-size: 16px 16px;
   }
-  /* Soft brand light behind page headers. */
-  .bg-aurora {
-    background:
-      radial-gradient(700px 260px at 85% -20%, color-mix(in oklch, var(--brand-blue) 7%, transparent), transparent 70%);
-  }
-  /* Raised card: hairline border with a lighter top edge. */
+  /* Card: one flat fill and a hairline border. */
   .surface {
-    background: linear-gradient(180deg, color-mix(in oklch, var(--ink) 2.5%, transparent), transparent 40%), var(--card);
+    background: var(--card);
     border: 1px solid var(--border);
-    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--ink) 4%, transparent), 0 1px 2px color-mix(in oklch, var(--shade) 30%, transparent);
   }
+  /* A card that is a link: only the border and fill answer the pointer, nothing moves. */
   .surface-hover {
-    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    transition: border-color 0.15s, background-color 0.15s;
   }
   .surface-hover:hover {
-    border-color: color-mix(in oklch, var(--brand-blue) 45%, transparent);
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--ink) 5%, transparent), 0 12px 28px -16px color-mix(in oklch, var(--shade) 70%, transparent);
+    border-color: color-mix(in oklch, var(--ink) 22%, transparent);
+    background-color: color-mix(in oklch, var(--ink) 3%, var(--card));
   }
   /* Solid accent fill (progress bars, avatars). Buttons use the default primary variant. */
   .bg-brand-solid {
     background-color: var(--brand-blue);
-    color: var(--primary-foreground);
+    color: var(--on-accent);
   }
 }
 

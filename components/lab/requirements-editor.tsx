@@ -68,7 +68,7 @@ function Section({
         <div className="min-w-0 flex-1">
           <h3 id={`${inputId}-h`} className="flex items-center gap-1.5 text-[13px] font-semibold">
             {section.title}
-            <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[10px] font-normal text-muted-foreground">{items.length}</span>
+            <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[11px] font-normal text-muted-foreground">{items.length}</span>
           </h3>
           <p className="text-[11px] text-muted-foreground">{section.blurb}</p>
         </div>
@@ -78,7 +78,7 @@ function Section({
         <ol className="space-y-1">
           {items.map((item, i) => (
             <li key={`${i}-${item}`} className="group flex items-start gap-2 rounded-lg bg-white/[0.03] py-1.5 pl-2.5 pr-1 ring-1 ring-inset ring-border">
-              <span className="mt-px font-mono text-[10px] text-muted-foreground">{i + 1}.</span>
+              <span className="mt-px font-mono text-[11px] text-muted-foreground">{i + 1}.</span>
               <textarea
                 rows={1}
                 aria-label={`${section.title} requirement ${i + 1}`}
@@ -95,7 +95,7 @@ function Section({
                     e.currentTarget.blur();
                   }
                 }}
-                className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent text-[12.5px] leading-snug outline-none"
+                className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent text-[13px] leading-snug outline-none"
               />
               <button
                 type="button"
@@ -127,7 +127,7 @@ function Section({
           maxLength={160}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={section.placeholder}
-          className="h-8 min-w-0 flex-1 rounded-lg bg-white/[0.03] px-2.5 text-[12.5px] outline-none ring-1 ring-inset ring-border placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-8 min-w-0 flex-1 rounded-lg bg-white/[0.03] px-2.5 text-[13px] outline-none ring-1 ring-inset ring-border placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button type="submit" size="icon-sm" variant="secondary" aria-label={`Add ${section.title.toLowerCase()} requirement`} disabled={!draft.trim()}>
           <Plus />
@@ -141,7 +141,7 @@ function Section({
               key={s}
               type="button"
               onClick={() => add(s)}
-              className="rounded-full border border-dashed border-border px-2 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
+              className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-solid hover:text-foreground"
             >
               + {s}
             </button>
@@ -171,18 +171,18 @@ export function RequirementsEditor({
 
   return (
     <div className="space-y-5">
-      <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+      <p className="text-[12px] leading-relaxed text-muted-foreground">
         Start like an interview: pin down what the system must do and how well, then design to meet it. Saved with your design.
       </p>
       {brief && (
         <div className="space-y-2 rounded-xl border border-border bg-white/[0.02] p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">From the brief</p>
+            <p className="text-[11px] font-semibold text-muted-foreground">From the brief</p>
             <Button size="xs" variant="ghost" onClick={copyBrief}>
               <CopyPlus /> Copy to mine
             </Button>
           </div>
-          <p className="text-[11.5px] text-muted-foreground">
+          <p className="text-[12px] text-muted-foreground">
             {brief.functional.length} functional · {brief.nonFunctional.length} non-functional
           </p>
         </div>

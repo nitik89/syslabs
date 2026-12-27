@@ -60,47 +60,57 @@ const BASE_ICON: Record<BaseKind, LucideIcon> = {
   fineTune: FlaskConical,
 };
 
-/** Accent per component family, used for icon chips. */
+/**
+ * Solid tile per component family, so a design can be read by colour from across the canvas.
+ * Green, amber and red are left out on purpose: they mean health.
+ */
+const TRAFFIC = "text-on-accent bg-brand-blue";
+const COMPUTE = "text-on-accent bg-brand-violet";
+const DATA = "text-on-accent bg-brand-cyan";
+const MESSAGING = "text-on-accent bg-brand-pink";
+// The same slate in both themes; not text-white, which turns to dark ink in the light theme.
+const NEUTRAL = "text-[oklch(0.98_0_0)] bg-[oklch(0.47_0.035_258)]";
+
 const BASE_ACCENT: Record<BaseKind, string> = {
-  client: "text-foreground bg-white/5",
-  dns: "text-brand-blue bg-brand-blue/10",
-  cdn: "text-brand-cyan bg-brand-cyan/10",
-  loadBalancer: "text-brand-blue bg-brand-blue/10",
-  apiGateway: "text-brand-blue bg-brand-blue/10",
-  rateLimiter: "text-brand-blue bg-brand-blue/10",
-  appGateway: "text-brand-cyan bg-brand-cyan/12",
-  websocketGateway: "text-brand-blue bg-brand-blue/10",
-  appServer: "text-brand-violet bg-brand-violet/10",
-  serverless: "text-brand-violet bg-brand-violet/10",
-  cache: "text-status-warn bg-status-warn/10",
-  sqlDb: "text-status-ok bg-status-ok/10",
-  nosqlDb: "text-status-ok bg-status-ok/10",
-  timeseriesDb: "text-status-ok bg-status-ok/10",
-  queue: "text-brand-cyan bg-brand-cyan/10",
-  worker: "text-brand-violet bg-brand-violet/10",
-  objectStorage: "text-muted-foreground bg-white/5",
-  search: "text-brand-violet bg-brand-violet/10",
-  redisLock: "text-status-crit bg-status-crit/10",
-  zookeeper: "text-status-crit bg-status-crit/10",
-  monitoring: "text-muted-foreground bg-white/5",
-  codeRepo: "text-foreground bg-white/10",
-  ciPipeline: "text-brand-cyan bg-brand-cyan/10",
-  containerRegistry: "text-brand-blue bg-brand-blue/10",
-  llm: "text-brand-violet bg-brand-violet/15",
-  fineTune: "text-brand-violet bg-brand-violet/15",
+  client: NEUTRAL,
+  dns: TRAFFIC,
+  cdn: TRAFFIC,
+  loadBalancer: TRAFFIC,
+  apiGateway: TRAFFIC,
+  rateLimiter: TRAFFIC,
+  appGateway: TRAFFIC,
+  websocketGateway: MESSAGING,
+  appServer: COMPUTE,
+  serverless: COMPUTE,
+  cache: DATA,
+  sqlDb: DATA,
+  nosqlDb: DATA,
+  timeseriesDb: DATA,
+  queue: MESSAGING,
+  worker: COMPUTE,
+  objectStorage: DATA,
+  search: DATA,
+  redisLock: NEUTRAL,
+  zookeeper: NEUTRAL,
+  monitoring: NEUTRAL,
+  codeRepo: NEUTRAL,
+  ciPipeline: COMPUTE,
+  containerRegistry: COMPUTE,
+  llm: COMPUTE,
+  fineTune: COMPUTE,
 };
 
 /** Named services reuse the icon and accent of the behavior they run as. */
 const ICON_OVERRIDE: Partial<Record<NodeKind, LucideIcon>> = { custom: Puzzle, agentService: Bot, mcpServer: Puzzle, docker: Container, dockerBuild: Container };
 const ACCENT_OVERRIDE: Partial<Record<NodeKind, string>> = {
-  custom: "text-foreground bg-white/10 ring-1 ring-dashed ring-white/20",
-  agentService: BASE_ACCENT.llm,
-  mcpServer: BASE_ACCENT.llm,
-  playwright: BASE_ACCENT.llm,
+  custom: NEUTRAL,
+  agentService: COMPUTE,
+  mcpServer: COMPUTE,
+  playwright: COMPUTE,
 };
 export const KIND_ICON = Object.fromEntries(NODE_KINDS.map((k) => [k, ICON_OVERRIDE[k] ?? BASE_ICON[CATALOG[k].behavior]])) as Record<NodeKind, LucideIcon>;
 export const KIND_ACCENT = Object.fromEntries(
-  NODE_KINDS.map((k) => [k, ACCENT_OVERRIDE[k] ?? (CATALOG[k].group === "AI" ? BASE_ACCENT.llm : BASE_ACCENT[CATALOG[k].behavior])]),
+  NODE_KINDS.map((k) => [k, ACCENT_OVERRIDE[k] ?? (CATALOG[k].group === "AI" ? COMPUTE : BASE_ACCENT[CATALOG[k].behavior])]),
 ) as Record<NodeKind, string>;
 
 /** Palette sections by role. Each lists its generic blocks first, then named services that belong to it. */

@@ -13,7 +13,7 @@ export function Avatar({ name, url, className }: { name: string; url?: string | 
     // eslint-disable-next-line @next/next/no-img-element -- avatars come from many OAuth hosts
     <img src={url} alt="" className={cn("size-7 rounded-full object-cover", className)} referrerPolicy="no-referrer" />
   ) : (
-    <span className={cn("flex size-7 items-center justify-center rounded-full bg-brand-blue font-mono text-[11px] font-bold text-primary-foreground", className)}>{initials}</span>
+    <span className={cn("flex size-7 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-foreground", className)}>{initials}</span>
   );
 }
 
@@ -40,7 +40,7 @@ export function UserMenu() {
   if (loading) return <span className="size-7 animate-pulse rounded-full bg-white/[0.06]" aria-label="Loading account" />;
   if (!user) {
     return (
-      <Link href="/login" className={cn(buttonVariants({ size: "sm" }), "h-7 px-3 text-xs")}>
+      <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-7 px-3 text-xs")}>
         <LogIn /> Sign in
       </Link>
     );
@@ -63,7 +63,7 @@ export function UserMenu() {
         <div role="menu" className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-[0_16px_40px_-12px_var(--shadow)]">
           <div className="border-b border-border px-3 py-2">
             <p className="truncate text-[13px] font-semibold">{name}</p>
-            <p className="truncate text-[11.5px] text-muted-foreground">{profile ? `@${profile.username}` : user.email}</p>
+            <p className="truncate text-[12px] text-muted-foreground">{profile ? `@${profile.username}` : user.email}</p>
           </div>
           {profile && (
             <Link role="menuitem" href={`/u/${profile.username}`} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-[13px] hover:bg-white/[0.05]">

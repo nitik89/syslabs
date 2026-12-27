@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Compass, Eye, Loader2, Play, RotateCcw, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleHelp, Eye, Loader2, Play, RotateCcw, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Challenge } from "@/lib/challenges/types";
 import { scoreChallenge } from "@/lib/challenges/score";
@@ -21,10 +21,12 @@ import { LoadDesignButton, ResetButton, SaveDesignButton, type CurrentDesign } f
 import { ObjectiveList, ScoreCard } from "./score-card";
 import { StartGuide, TestsPreview } from "./start-guide";
 import { ProblemPanel, type ProblemTab } from "./problem-panel";
+import { RealStory } from "./real-story";
 import { PassBadge, TestStatusLines } from "./test-results";
 import { cn } from "@/lib/utils";
 import { sameGraph } from "@/lib/grading/grade";
 import { SOLVE_PROBLEM, SOLVE_STEPS, TOUR_DONE_KEY, TOUR_STEPS, WorkspaceTour } from "./workspace-tour";
+import { stepAfter } from "@/lib/path";
 import { verifySubmission, type Verification } from "@/lib/grading/client";
 
 type Phase = { phase: "loading" } | { phase: "error"; message: string } | { phase: "ready"; doc: DesignDoc; key: number };
@@ -33,10 +35,9 @@ function startingDoc(ch: Challenge): DesignDoc {
   return { ...structuredClone(ch.startingDesign), traffic: { ...ch.traffic } };
 }
 
-export function ChallengeClient({ challenge, next }: { challenge: Challenge; next?: { id: string; title: string } }) {
+export function ChallengeClient({ challenge }: { challenge: Challenge }) {
   const isBuild = challenge.mode === "build";
   const basePath = isBuild ? "/build" : "/challenges";
-  const noun = isBuild ? "problem" : "challenge";
   const draftScope = `challenge:${challenge.id}`;
   const [state, setState] = useState<Phase>({ phase: "loading" });
   const [record, setRecord] = useState<ChallengeRecord | null>(null);
@@ -59,7 +60,6 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
     [],
   );
   const problemRef = useRef<HTMLElement>(null);
-  const [testFilter, setTestFilter] = useState<string>("all");
   // Server-side check of the last submission (what the leaderboard counts).
   const [verification, setVerification] = useState<Verification | "checking" | null>(null);
   const [submission, setSubmission] = useState<{
@@ -88,7 +88,9 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
       setTourOpen(true);
     } else router.push(`/challenges/${SOLVE_PROBLEM}?solve=1`);
   }, [challenge.id, router]);
-  const nextHref = next ? `${basePath}/${next.id}` : null;
+  // After solving, carry on along the learning path (the next step may be a lesson).
+  const next = useMemo(() => stepAfter(challenge.id), [challenge.id]);
+  const nextHref = next ? (next.href as "/") : null;
   const params = useSearchParams();
   // Read ?design= once: clearing it from the URL afterwards must not reload the draft over it.
   const [designParam] = useState(() => params.get("design"));
@@ -201,7 +203,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
         window.dispatchEvent(new Event(PROGRESS_EVENT));
         if (firstPass) {
           toast.success(`Accepted! Score ${s.total}. +${xpGained} XP`, {
-            description: next ? `Up next: ${next.title}` : `That was the last ${noun}. Nice work!`,
+            description: next ? `Next step: ${next.title}` : "That was the last step on the path. Nice work!",
             ...(nextHref ? { action: { label: "Next →", onClick: () => router.push(nextHref) } } : {}),
             duration: 8000,
           });
@@ -210,15 +212,13 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
         toast.error(e instanceof Error ? e.message : "Could not record your attempt.");
       }
     },
-    [challenge, tests, next, nextHref, noun, router],
+    [challenge, tests, next, nextHref, router],
   );
 
   const pendingObjectives = useMemo(
     () => challenge.objectives.map((objective) => ({ objective, actual: null, met: false })),
     [challenge],
   );
-
-  const visibleTests = (all: TestResult[]) => (testFilter === "all" ? all : all.filter((r) => r.test.id === testFilter));
 
   return (
     <div className="flex h-[calc(100dvh-6.5rem)] flex-none flex-col overflow-hidden md:h-[calc(100dvh-3rem)]">
@@ -234,7 +234,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
       />
       {state.phase === "loading" && (
         <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-          <Loader2 className="size-4 animate-spin" /> Loading {noun}…
+          <Loader2 className="size-4 animate-spin" /> Loading problem…
         </div>
       )}
       {state.phase === "error" && (
@@ -262,6 +262,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
           allowedKinds={challenge.allowedComponents}
           trafficLocked
           specsLocked
+          settingsClosed
           brief={challenge.requirements}
           onDocChange={saveDraft}
           // Fix challenges: run the broken system once on load, so it's visibly failing on the canvas.
@@ -272,43 +273,13 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
             return (
               <div className="shrink-0 border-b border-border bg-sidebar/80">
                 <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-                  <div className="max-lg:hidden">
-                    <LayoutMenu value={layoutId} onChange={applyLayout} />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setTourMode("tour");
-                      setTourOpen(true);
-                    }}
-                    title="A quick walkthrough of this page"
-                  >
-                    <Compass /> <span className="max-sm:hidden">Tour</span>
-                  </Button>
-                  {canSolve && (
-                    <Button variant="outline" size="sm" onClick={watchSolve} title="Build the solution together, step by step">
-                      <Wand2 /> <span className="max-sm:hidden">Solve it with me</span>
-                    </Button>
-                  )}
-                  <Link href={basePath} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={isBuild ? "Back to build problems" : "Back to challenges"}>
+                  <Link href={challenge.realStory ? "/real-world" : basePath} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Back to all problems">
                     <ArrowLeft />
                   </Link>
-                  <span className="hidden font-mono text-[11.5px] text-muted-foreground sm:inline">
-                    {isBuild ? challenge.category : `#${String(challenge.order).padStart(2, "0")}`} ·
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold",
-                      incident ? "bg-status-crit/15 text-status-crit" : isBuild ? "bg-brand-cyan/15 text-brand-cyan" : "bg-brand-blue/15 text-brand-blue",
-                    )}
-                  >
-                    {incident ? "On-call" : isBuild ? "Build" : "Design"}
-                  </span>
                   <h1 className="min-w-0 truncate text-[15px] font-semibold tracking-tight">{challenge.title}</h1>
                   <span
                     className={cn(
-                      "text-[12.5px] font-medium",
+                      "text-[13px] font-medium",
                       challenge.difficulty === "Easy" ? "text-status-ok" : challenge.difficulty === "Medium" ? "text-status-warn" : "text-status-crit",
                     )}
                   >
@@ -323,35 +294,27 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                     {record?.passed && nextHref && (
                       <Link
                         href={nextHref}
-                        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-w-[240px] text-status-ok hover:text-status-ok")}
-                        title={`Next ${noun}: ${next!.title}`}
+                        className={cn(buttonVariants({ size: "sm" }), "max-w-[260px]")}
+                        title={`Next step: ${next!.title}`}
                       >
                         <span className="truncate">Next: {next!.title}</span> <ArrowRight />
                       </Link>
                     )}
                     <span className={cn("font-mono text-[12px] tabular-nums max-sm:mr-auto", overBudget ? "text-status-crit" : "text-muted-foreground")} title="Monthly cost ÷ 730 hours">
-                      ${perHour(ctx.monthlyCost).toFixed(2)}/hr{budget !== undefined && <> of ${perHour(budget).toFixed(2)}</>}
+                      ${perHour(ctx.monthlyCost).toFixed(2)}/hr
+                      {/* Phones drop the budget so every button fits on one line. */}
+                      {budget !== undefined && <span className="max-sm:hidden"> of ${perHour(budget).toFixed(2)}</span>}
                     </span>
-                    <label className="sr-only" htmlFor="test-filter">
-                      Test case
-                    </label>
-                    <select
-                      id="test-filter"
-                      value={testFilter}
-                      onChange={(e) => setTestFilter(e.target.value)}
-                      className="h-8 rounded-lg border border-border bg-background px-2 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden"
-                    >
-                      <option value="all">All tests ({tests.length})</option>
-                      {tests.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title}
-                        </option>
-                      ))}
-                    </select>
+                    {canSolve && !record?.passed && (
+                      <Button variant="outline" size="sm" onClick={watchSolve} title="Build the solution together, step by step">
+                        <Wand2 /> <span className="max-sm:hidden">Solve it with me</span>
+                      </Button>
+                    )}
                     <Button variant="outline" size="sm" data-tour="run" onClick={() => ctx.run()} title="Run 60 seconds of traffic (⌘↵)">
                       <Play /> Run
                     </Button>
                     <Button
+                      variant={record?.passed ? "outline" : "default"} // once solved, the next step is the main button
                       size="sm"
                       data-tour="submit"
                       onClick={() => {
@@ -364,8 +327,25 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                     >
                       Submit
                     </Button>
+                    {/* Page helpers, set apart from the two buttons that matter. */}
+                    <span className="mx-0.5 h-5 w-px bg-border max-sm:hidden" aria-hidden="true" />
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => {
+                        setTourMode("tour");
+                        setTourOpen(true);
+                      }}
+                      aria-label="Tour"
+                      title="How this page works"
+                    >
+                      <CircleHelp />
+                    </Button>
+                    <div className="max-lg:hidden">
+                      <LayoutMenu value={layoutId} onChange={applyLayout} />
+                    </div>
                     <ResetButton
-                      title={isBuild ? "Start over?" : "Reset challenge?"}
+                      title="Start over?"
                       description={isBuild ? "Clears the canvas back to just your users. Your best score and saved designs are kept." : "Restores the starting design. Your best score and saved designs are kept."}
                       trigger={<RotateCcw aria-label="Reset" />}
                       options={[
@@ -440,7 +420,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
               </span>
             );
           }}
-          consoleStatus={({ result, getDoc }) => (result ? <TestStatusLines tests={visibleTests(testsFor(result, getDoc().graph))} /> : null)}
+          consoleStatus={({ result, getDoc }) => (result ? <TestStatusLines tests={testsFor(result, getDoc().graph)} /> : null)}
           consoleTabs={[
             {
               id: "submission",
@@ -460,7 +440,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                       {verification && verification !== "unavailable" && (
                         <span
                           className={cn(
-                            "w-full text-[11.5px]",
+                            "w-full text-[12px]",
                             verification === "verified" ? "text-status-ok" : verification === "failed" ? "text-status-warn" : "text-muted-foreground",
                           )}
                         >
@@ -475,13 +455,14 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                       )}
                     </div>
                   </div>
+                  {submission.passed && challenge.realStory && <RealStory story={challenge.realStory} />}
                   <ul className="space-y-1.5">
                     {submission.tests.map((t) => (
                       <li key={t.test.id} className="rounded-xl border border-border bg-white/[0.02] px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <PassBadge passed={t.passed} />
                           <span className="text-[13px] font-semibold">{t.test.title}</span>
-                          <span className="text-[11.5px] text-muted-foreground">{t.test.detail}</span>
+                          <span className="text-[12px] text-muted-foreground">{t.test.detail}</span>
                         </div>
                         <div className="mt-1.5">
                           <TestStatusLines tests={[{ ...t, test: { ...t.test, title: "" } }]} />
@@ -493,8 +474,8 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                         <div className="flex flex-wrap items-center gap-2">
                           <PassBadge passed={h.passed} />
                           <span className="text-[13px] font-semibold">{h.passed ? `Hidden test ${i + 1}` : h.test.title}</span>
-                          <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[10px] text-muted-foreground">hidden</span>
-                          <span className="text-[11.5px] text-muted-foreground">{h.passed ? "Passed" : `Revealed because it failed · error rate ${(h.errorRate * 100).toFixed(1)}%`}</span>
+                          <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[11px] text-muted-foreground">hidden</span>
+                          <span className="text-[12px] text-muted-foreground">{h.passed ? "Passed" : `Revealed because it failed · error rate ${(h.errorRate * 100).toFixed(1)}%`}</span>
                         </div>
                         {!h.passed && <p className="mt-1.5 text-[12px] text-status-crit">{h.test.detail}</p>}
                       </li>
@@ -502,7 +483,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                   </ul>
                 </div>
               ) : (
-                <p className="py-6 text-center text-[12.5px] text-muted-foreground">Press Submit to grade your design against every test, including hidden ones, and record your score.</p>
+                <p className="py-6 text-center text-[13px] text-muted-foreground">Press Submit to grade your design against every test, including hidden ones, and record your score.</p>
               ),
             },
           ]}
@@ -517,7 +498,7 @@ export function ChallengeClient({ challenge, next }: { challenge: Challenge; nex
                     </span>
                     {nextHref && (
                       <Link href={nextHref} className={buttonVariants({ size: "xs" })}>
-                        Next {noun} <ArrowRight />
+                        Next step <ArrowRight />
                       </Link>
                     )}
                   </section>

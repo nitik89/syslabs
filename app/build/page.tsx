@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/page-header";
 import { ChallengeList, ProgressSummary } from "@/components/challenges/challenge-list";
-import { DESIGNS } from "@/data/designs";
+import { DESIGN_PROBLEMS } from "@/lib/path";
 
-export const metadata: Metadata = { title: "Build" };
+export const metadata: Metadata = { title: "Design a system" };
 
 export default function BuildPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Build"
-        title="Design real products from scratch"
-        description="Pick a product (a shopping app, a chat app, a social feed and more), read its requirements and scale, then design it on a blank canvas. Your design is scored on the simulation and on whether it meets each requirement. You can reveal a solution if you get stuck."
-        actions={<ProgressSummary challenges={DESIGNS} noun="products" />}
+        title="Design a system from scratch"
+        description="Pick a product, read what it must do, and draw it on a blank canvas. Stuck? Every problem has hints and a solution you can reveal."
+        actions={<ProgressSummary challenges={DESIGN_PROBLEMS} noun="problems" />}
       />
       <div className="px-6 pb-10 md:px-10">
-        <ChallengeList challenges={DESIGNS} filters />
+        <ChallengeList challenges={DESIGN_PROBLEMS} filters />
       </div>
     </>
   );

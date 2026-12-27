@@ -20,23 +20,24 @@ Key fields:
 | `scoring` | `weights` (performance, reliability, cost, architecture), `latencyTargetMs`, `costBudget` |
 | `startingDesign` | `graph` (nodes, edges) and `positions` |
 | `allowedComponents` | Building blocks offered in the palette |
-| `hints[]` (3), `explanation` | Progressive hints and the editorial |
+| `hints[]` (3), `explanation` | Progressive hints and the Solution tab |
 
 To add one:
 
 1. Write the JSON (copy a similar problem).
 2. Register it: import it in `data/challenges/index.ts` or `data/designs/index.ts` (for a challenge, add its solution to `solutions.ts`).
-3. Add it to a stage in `data/roadmap.ts` (a test checks every problem is on the roadmap).
+3. Add its id to a stage's `steps` in `data/roadmap.ts`, right after the lesson it needs (a test checks every problem is on the path).
 4. Run `npm test`. The calibration tests require that:
    - the starting design **fails**;
    - the reference **passes every objective and both hidden tests**, within budget.
 
    Set the budget to about the reference's cost + 25%.
-5. Optionally link a lesson to it with `practice: "<problem id>"`.
+5. For a problem based on a real outage, also fill in `realStory` (`company`, `date`, `what`, `simplified`, `source`), set `category` to "Company, Month Year", and add its id to `data/real-world.ts`, newest first. Use the company's own report where there is one, and say in `simplified` what your version leaves out.
+6. Optionally link a lesson to it with `practice: "<problem id>"`.
 
 ## Lessons
 
-`data/lessons.ts` holds each lesson's `id`, `title`, `stage` (a roadmap stage id), `summary`, five `points`, a `ruleOfThumb` and the `practice` problem. Then add:
+`data/lessons.ts` holds each lesson's `id`, `title`, `stage` (a stage id from `data/roadmap.ts`; add the lesson to that stage's `steps` too), `summary`, five `points`, a `ruleOfThumb` and the `practice` problem. Then add:
 
 - **A diagram** in `data/lesson-diagrams.ts`: nodes (`x`, `y` on a 720-wide canvas, `label`, `sub`, `tone`, `shape`: box, db, queue, client, circle, dot), edges (`flow` = moving request dots, `bend` to curve, `dashed`, `label`), plus optional `zones` (before/after panels), `notes`, `rings` and `lines`.
 - **A deep dive** in `data/lesson-deep-*.ts`: `sections` (under the hood), `example` (worked steps), `tradeoffs` (option, pros, cons), `mistakes`, `interview`.
@@ -55,4 +56,4 @@ npm run docs:components
 ## Mock interviews and the roadmap
 
 - `data/interviews.ts`: each interview points at a build problem and defines a twist (`traffic` with a factor, `budget` with a factor, or `failure`). A test checks every reference design scores at least 75 on the design part.
-- `data/roadmap.ts`: six stages with their problems in order; the last problem of each stage is its checkpoint.
+- `data/roadmap.ts`: the learning path. Six stages, each with `steps`: lesson and problem ids in the order a beginner should do them. The last step of a stage must be a problem (its checkpoint). `lib/path.ts` turns them into Read, Fix and Design steps.

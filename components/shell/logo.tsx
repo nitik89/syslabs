@@ -19,7 +19,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <Link href="/" className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="SysLab home">
       <LogoMark />
       {!compact && (
-        <span className="text-[15.5px] font-semibold tracking-tight">
+        <span className="text-[16px] font-semibold tracking-tight">
           Sys<span className="text-brand-blue">Lab</span>
         </span>
       )}

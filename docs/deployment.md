@@ -60,7 +60,7 @@ Supabase's built-in mailer only delivers to your project's team members and is r
 
 ## Checklist before a release
 
-1. `npm run typecheck && npm run lint && npm test`
+1. `npm run check` (types, lint, unit tests)
 2. `npm run e2e` (builds and tests the production bundle)
 3. `npx vercel deploy --prod`
 4. Open the live site: landing page, a lesson, a problem (Run and Submit).

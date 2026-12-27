@@ -24,13 +24,13 @@ export const LAYOUTS: LayoutPreset[] = [
   {
     id: "classic",
     label: "Classic",
-    blurb: "Brief on the left, canvas in the middle, settings on the right.",
+    blurb: "Brief beside the canvas. Settings open when you double-click a component.",
     problem: true,
     problemWidth: null,
-    settings: true,
+    settings: false,
     components: false,
     console: "closed",
-    shape: { cols: [3, 0, 6, 3], low: false },
+    shape: { cols: [3, 0, 9, 0], low: false },
   },
   {
     id: "focus",
@@ -147,15 +147,16 @@ export function LayoutMenu({ value, onChange }: { value: string; onChange: (l: L
   return (
     <div ref={root} className="relative">
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
+        aria-label="Layout"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
         title="Arrange the workspace"
       >
-        <PanelLeft /> Layout <ChevronDown className="size-3.5 opacity-60" />
+        <PanelLeft /> <span className="max-xl:hidden">Layout</span> <ChevronDown className="size-3.5 opacity-60" />
       </Button>
       {open && (
         <div
@@ -191,7 +192,7 @@ export function LayoutMenu({ value, onChange }: { value: string; onChange: (l: L
                 <Mini shape={l.shape} active={on} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-medium">{l.label}</span>
-                  <span className="block text-[11.5px] leading-snug text-muted-foreground">{l.blurb}</span>
+                  <span className="block text-[12px] leading-snug text-muted-foreground">{l.blurb}</span>
                 </span>
                 {on && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
               </button>

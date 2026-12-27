@@ -18,16 +18,50 @@ function clock(iso: string) {
 }
 
 describe("backup", () => {
+  it("carries the plan and drill rounds, and merging keeps the plan you already have", async () => {
+    const plan = { start: "2026-12-27", date: "2027-01-10", minutes: 60, days: [["caching"]] };
+    const a = createRepo(createMemoryDriver(), clock("2026-01-02T10:00:00").now);
+    await a.setPlan(plan);
+    await a.saveDrillRound(4, 5);
+    const backup = parseBackup(JSON.stringify(await a.exportBackup()));
+
+    const b = createRepo(createMemoryDriver(), clock("2026-01-03T10:00:00").now);
+    await b.saveDrillRound(2, 5);
+    await b.importBackup(backup, "merge");
+    await b.importBackup(backup, "merge"); // twice: no duplicate rounds
+    expect(await b.getPlan()).toEqual(plan);
+    expect((await b.getDrillRounds()).map((r) => r.right)).toEqual([2, 4]);
+
+    await b.setPlan({ ...plan, minutes: 30 });
+    await b.importBackup(backup, "merge");
+    expect((await b.getPlan())!.minutes).toBe(30);
+    expect(() => parseBackup(JSON.stringify({ ...backup, plan: { date: "soon" } }))).toThrow(BackupError);
+    expect(() => parseBackup(JSON.stringify({ ...backup, drills: [{ at: 1 }] }))).toThrow(BackupError);
+  });
+
   it("round-trips through export, JSON and import", async () => {
     const a = createRepo(createMemoryDriver(), clock("2026-01-02T10:00:00").now);
     await a.saveDesign({ name: "Mine", doc });
     await a.recordAttempt("x", 70, true);
+    await a.markLessonRead("caching");
     const text = JSON.stringify(await a.exportBackup());
 
     const b = createRepo(createMemoryDriver());
     await b.importBackup(parseBackup(text), "replace");
     expect((await b.listDesigns()).map((d) => d.name)).toEqual(["Mine"]);
     expect(await b.getProgress()).toEqual(await a.getProgress());
+    expect(await b.getLessonsRead()).toEqual(["caching"]);
+  });
+
+  it("reads backups made before lessons could be ticked off, and merges lessons without duplicates", async () => {
+    const a = createRepo(createMemoryDriver());
+    await a.markLessonRead("caching");
+    const old: Record<string, unknown> = { ...(await a.exportBackup()) };
+    delete old.lessons;
+    await a.importBackup(parseBackup(JSON.stringify(old)), "merge");
+    expect(await a.getLessonsRead()).toEqual(["caching"]);
+    await a.importBackup(parseBackup(JSON.stringify({ ...old, lessons: ["caching", "queues"] })), "merge");
+    expect(await a.getLessonsRead()).toEqual(["caching", "queues"]);
   });
 
   it("merge keeps the best of both without double-counting XP", async () => {

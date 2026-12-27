@@ -11,6 +11,7 @@ import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { fmtLatency } from "@/components/lab/run-console";
+import { RealStory } from "./real-story";
 import { HiddenTestCards, TestCaseCard } from "./test-results";
 import { HIDDEN_TESTS } from "@/lib/challenges/hidden";
 import Link from "next/link";
@@ -26,7 +27,7 @@ function Collapsible({ title, count, children, defaultOpen = true }: { title: st
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-1.5 text-left">
         {open ? <ChevronDown className="size-3.5 text-muted-foreground" /> : <ChevronRight className="size-3.5 text-muted-foreground" />}
         <h2 className="flex-1 text-[14px] font-semibold">{title}</h2>
-        {count !== undefined && <span className="rounded bg-white/[0.06] px-1.5 py-px font-mono text-[10.5px] text-muted-foreground">{count}</span>}
+        {count !== undefined && <span className="rounded bg-white/[0.06] px-1.5 py-px font-mono text-[11px] text-muted-foreground">{count}</span>}
       </button>
       {open && <div className="mt-3">{children}</div>}
     </section>
@@ -78,11 +79,11 @@ export function ProblemPanel({
   const history = record?.history ?? [];
   const articles = relatedLessons(challenge.id);
   const tabs: Array<{ id: ProblemTab; label: string }> = [
-    { id: "description", label: "Description" },
-    { id: "articles", label: `Articles (${articles.length})` },
-    { id: "hints", label: `Hints (${challenge.hints.length})` },
-    { id: "editorial", label: "Editorial" },
-    { id: "submissions", label: `Submissions${history.length ? ` (${history.length})` : ""}` },
+    { id: "description", label: "Brief" },
+    { id: "articles", label: "Lessons" },
+    { id: "hints", label: "Hints" },
+    { id: "editorial", label: "Solution" },
+    { id: "submissions", label: `Attempts${history.length ? ` (${history.length})` : ""}` },
   ];
 
   return (
@@ -96,8 +97,8 @@ export function ProblemPanel({
             data-tour={t.id === "articles" ? "articles-tab" : undefined}
             onClick={() => onTabChange(t.id)}
             className={cn(
-              "relative h-10 shrink-0 px-2.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground",
-              tab === t.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary",
+              "relative h-10 shrink-0 px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
+              tab === t.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-blue",
             )}
           >
             {t.label}
@@ -109,36 +110,41 @@ export function ProblemPanel({
         {tab === "description" && (
           <>
             {pager && (
-              <p className="mt-4 flex items-start gap-2 rounded-lg border border-status-crit/30 bg-status-crit/10 px-3 py-2 font-mono text-[12px] leading-snug text-status-crit">
+              <p className="mt-4 flex items-start gap-2 rounded-lg border border-status-crit/30 bg-status-crit/10 px-3 py-2 text-[13px] leading-snug text-status-crit">
                 <Siren className="mt-px size-3.5 shrink-0" aria-hidden="true" /> {pager}
               </p>
             )}
             <Collapsible title="Problem">
               <div className="space-y-2.5">
                 {challenge.scenario.map((p) => (
-                  <p key={p} className="text-[13.5px] leading-relaxed text-foreground/90">
+                  <p key={p} className="text-[14px] leading-relaxed text-foreground/90">
                     {p}
                   </p>
                 ))}
+                {challenge.realStory && (
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    Based on a real outage: {challenge.realStory.company}, {challenge.realStory.date}. You can read what happened once you&apos;ve solved it.
+                  </p>
+                )}
               </div>
             </Collapsible>
             {req && (
               <Collapsible title="Requirements" count={req.functional.length + req.nonFunctional.length}>
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <h3 className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Functional</h3>
+                    <h3 className="text-[11px] text-muted-foreground">What it must do (functional)</h3>
                     <ReqList items={req.functional} tone="text-brand-blue" />
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Non-functional</h3>
+                    <h3 className="text-[11px] text-muted-foreground">How well it must do it (non-functional)</h3>
                     <ReqList items={req.nonFunctional} tone="text-brand-cyan" />
                   </div>
                 </div>
               </Collapsible>
             )}
             {challenge.estimates && (
-              <Collapsible title="Back-of-envelope" count={challenge.estimates.length} defaultOpen={false}>
-                <ul className="space-y-1 rounded-lg border border-border bg-white/[0.02] p-2.5 font-mono text-[11.5px] leading-relaxed">
+              <Collapsible title="Rough numbers" count={challenge.estimates.length} defaultOpen={false}>
+                <ul className="space-y-1 rounded-lg border border-border bg-white/[0.02] p-2.5 font-mono text-[12px] leading-relaxed">
                   {challenge.estimates.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
@@ -152,7 +158,7 @@ export function ProblemPanel({
                 ))}
                 <HiddenTestCards />
                 {budget !== undefined && (
-                  <p className="pt-1 font-mono text-[11.5px] text-muted-foreground">
+                  <p className="pt-1 font-mono text-[12px] text-muted-foreground">
                     Budget: <span className="text-foreground">${perHour(budget).toFixed(2)}/hr</span> (${budget.toLocaleString("en-US")}/mo)
                   </p>
                 )}
@@ -162,7 +168,7 @@ export function ProblemPanel({
               <Collapsible title="Allowed components" count={challenge.allowedComponents.length} defaultOpen={false}>
                 <ul className="flex flex-wrap gap-1">
                   {challenge.allowedComponents.map((k) => (
-                    <li key={k} className="rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                    <li key={k} className="rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                       {CATALOG[k].label}
                     </li>
                   ))}
@@ -174,7 +180,7 @@ export function ProblemPanel({
 
         {tab === "articles" && (
           <div className="space-y-3 py-4">
-            <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
               Short lessons on the ideas this problem tests, each with a diagram and a worked example. They open in a new tab, so your design stays here.
             </p>
             <ul className="space-y-2">
@@ -187,13 +193,13 @@ export function ProblemPanel({
                   >
                     <span className="flex items-center gap-2">
                       <BookOpen className="size-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
-                      <span className="flex-1 text-[13.5px] font-semibold group-hover:text-brand-blue">{l.title}</span>
+                      <span className="flex-1 text-[14px] font-semibold group-hover:text-brand-blue">{l.title}</span>
                       {i === 0 && LESSONS.find((x) => x.id === l.id)?.practice === challenge.id && (
-                        <span className="rounded bg-brand-blue/15 px-1.5 py-px font-mono text-[10px] font-semibold text-brand-blue">best match</span>
+                        <span className="rounded bg-brand-blue/15 px-1.5 py-px font-mono text-[11px] font-semibold text-brand-blue">best match</span>
                       )}
                     </span>
-                    <span className="mt-1 block text-[12.5px] leading-relaxed text-muted-foreground">{l.summary}</span>
-                    <span className="mt-1.5 block font-mono text-[10.5px] text-muted-foreground/80">Open lesson ↗</span>
+                    <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">{l.summary}</span>
+                    <span className="mt-1.5 block font-mono text-[11px] text-muted-foreground/80">Open lesson ↗</span>
                   </Link>
                 </li>
               ))}
@@ -203,7 +209,7 @@ export function ProblemPanel({
 
         {tab === "hints" && (
           <div className="space-y-3 py-4">
-            <p className="text-[12.5px] text-muted-foreground">Hints get more specific as you reveal them.</p>
+            <p className="text-[13px] text-muted-foreground">Hints get more specific as you reveal them.</p>
             <ol className="space-y-2">
               {challenge.hints.slice(0, hintsShown).map((h, i) => (
                 <li key={h} className="flex gap-2 rounded-lg border border-status-warn/25 bg-status-warn/5 p-3 text-[13px] leading-relaxed">
@@ -231,20 +237,21 @@ export function ProblemPanel({
                   <BookOpen className="size-4 text-brand-blue" aria-hidden="true" /> How to think about it
                 </h2>
                 {challenge.explanation.map((p) => (
-                  <p key={p} className="text-[13.5px] leading-relaxed text-foreground/90">
+                  <p key={p} className="text-[14px] leading-relaxed text-foreground/90">
                     {p}
                   </p>
                 ))}
+                {challenge.realStory && <RealStory story={challenge.realStory} />}
                 {challenge.reference && (
                   <p className="rounded-lg border border-border bg-white/[0.02] p-3 text-[12px] text-muted-foreground">
-                    Want to see it built? Use <span className="font-medium text-foreground">Reveal solution</span> in the canvas toolbar.
+                    Want to see it built? Open <span className="font-medium text-foreground">More tools</span> above the canvas and press <span className="font-medium text-foreground">Reveal solution</span>.
                   </p>
                 )}
               </>
             ) : (
               <div className="space-y-3 rounded-xl border border-dashed border-border p-5 text-center">
                 <BookOpen className="mx-auto size-5 text-muted-foreground" aria-hidden="true" />
-                <p className="text-[13px] font-medium">The editorial explains a working solution</p>
+                <p className="text-[13px] font-medium">A working solution, explained</p>
                 <p className="text-[12px] text-muted-foreground">It unlocks when you pass. You can read it now, and still earn full XP afterwards.</p>
                 <Button variant="outline" size="sm" onClick={onRevealEditorial}>
                   <Eye /> Read anyway
@@ -257,13 +264,13 @@ export function ProblemPanel({
         {tab === "submissions" && (
           <div className="py-4">
             {history.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border p-5 text-center text-[12.5px] text-muted-foreground">
-                No submissions yet. Press Submit to grade your design against every test.
+              <p className="rounded-xl border border-dashed border-border p-5 text-center text-[13px] text-muted-foreground">
+                No attempts yet. Press Submit to grade your design against every test.
               </p>
             ) : (
               <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border">
                 {history.map((h) => (
-                  <li key={h.at} className="flex items-center gap-3 px-3 py-2.5 text-[12.5px]">
+                  <li key={h.at} className="flex items-center gap-3 px-3 py-2.5 text-[13px]">
                     {h.passed ? <Check className="size-4 shrink-0 text-status-ok" aria-hidden="true" /> : <X className="size-4 shrink-0 text-status-crit" aria-hidden="true" />}
                     <div className="min-w-0 flex-1">
                       <p className={cn("font-semibold", h.passed ? "text-status-ok" : "text-status-crit")}>{h.passed ? "Accepted" : "Failed"}</p>

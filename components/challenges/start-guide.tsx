@@ -23,12 +23,12 @@ export function StartGuide({ challenge }: { challenge: Challenge }) {
     <div className="pointer-events-none absolute bottom-4 left-16 right-4 z-10 flex justify-center">
       <section
         aria-label="How to start"
-        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-border bg-popover/90 py-1.5 pl-3 pr-1.5 text-[12px] shadow-[0_12px_32px_-14px_var(--shadow)] backdrop-blur-md"
+        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-border bg-popover py-1.5 pl-3 pr-1.5 text-[12px] shadow-[0_12px_32px_-14px_var(--shadow)]"
       >
         <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-1.5">
-              <span className="flex size-4 items-center justify-center rounded-full bg-white/[0.08] font-mono text-[9.5px] text-foreground">{i + 1}</span>
+              <span className="flex size-4 items-center justify-center rounded-full bg-white/[0.08] font-mono text-[11px] text-foreground">{i + 1}</span>
               {s}
             </li>
           ))}
@@ -37,7 +37,7 @@ export function StartGuide({ challenge }: { challenge: Challenge }) {
           <span className="flex items-center gap-1.5 border-l border-border pl-3 text-muted-foreground">
             Needs
             {blocks.map((b) => (
-              <span key={b} className="rounded bg-brand-blue/12 px-1.5 py-px font-mono text-[10.5px] text-brand-blue">
+              <span key={b} className="rounded bg-brand-blue/12 px-1.5 py-px font-mono text-[11px] text-brand-blue">
                 {b}
               </span>
             ))}
@@ -60,7 +60,7 @@ export function StartGuide({ challenge }: { challenge: Challenge }) {
 export function TestsPreview({ tests }: { tests: TestCase[] }) {
   return (
     <div className="space-y-2.5">
-      <p className="text-[12.5px] text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         Press <span className="font-medium text-foreground">Run</span> to push 60 seconds of traffic through your design. These tests are checked on every run; <span className="font-medium text-foreground">Submit</span> records your score.
       </p>
       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">

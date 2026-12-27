@@ -86,7 +86,7 @@ export function ReviewView() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <section className="space-y-4">
-        <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
+        <div className="flex items-center justify-between text-[13px] text-muted-foreground">
           <span>
             {queue.length > 0 ? `${queue.length} left today` : "All caught up"} · {done} reviewed this session
           </span>
@@ -99,9 +99,9 @@ export function ReviewView() {
               type="button"
               onClick={() => setFlipped((f) => !f)}
               aria-label={flipped ? "Hide answer" : "Show answer"}
-              className="surface flex min-h-72 w-full flex-col justify-between gap-6 rounded-3xl p-8 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="surface flex min-h-72 w-full flex-col justify-between gap-6 rounded-2xl p-8 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-blue">{LESSON.get(current.lesson)?.title ?? "Card"}</p>
+              <p className="text-[11px] text-brand-blue">{LESSON.get(current.lesson)?.title ?? "Card"}</p>
               <div className="space-y-5">
                 <p className="text-2xl font-semibold leading-snug tracking-tight">{current.front}</p>
                 {flipped ? (
@@ -122,7 +122,7 @@ export function ReviewView() {
                     className={cn("rounded-xl border bg-white/[0.02] px-3 py-2.5 text-center transition-colors", r.cls)}
                   >
                     <span className="block text-[14px] font-semibold">{r.label}</span>
-                    <span className="block font-mono text-[10.5px] opacity-70">
+                    <span className="block font-mono text-[11px] opacity-70">
                       {r.key} · {r.hint}
                     </span>
                   </button>
@@ -133,12 +133,12 @@ export function ReviewView() {
                 Show answer
               </Button>
             )}
-            <Link href={`/learn/${current.lesson}`} className="flex items-center gap-1.5 text-[12.5px] text-brand-blue hover:underline">
+            <Link href={`/learn/${current.lesson}`} className="flex items-center gap-1.5 text-[13px] text-brand-blue hover:underline">
               <BookOpen className="size-3.5" /> Read the lesson
             </Link>
           </div>
         ) : (
-          <div className="surface flex min-h-72 flex-col items-center justify-center gap-3 rounded-3xl p-8 text-center">
+          <div className="surface flex min-h-72 flex-col items-center justify-center gap-3 rounded-2xl p-8 text-center">
             <CheckCircle2 className="size-8 text-status-ok" aria-hidden="true" />
             <p className="text-lg font-semibold">You&apos;re done for today</p>
             <p className="max-w-sm text-[13px] text-muted-foreground">Cards come back right before you&apos;d forget them. Come back tomorrow, or practise a problem in the meantime.</p>
@@ -164,7 +164,7 @@ export function ReviewView() {
             ].map(([l, v]) => (
               <div key={l} className="rounded-xl border border-border py-2">
                 <dd className="font-mono text-[18px] font-semibold">{v}</dd>
-                <dt className="text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">{l}</dt>
+                <dt className="text-[11px] text-muted-foreground">{l}</dt>
               </div>
             ))}
           </dl>

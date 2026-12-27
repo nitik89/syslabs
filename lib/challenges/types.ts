@@ -36,6 +36,16 @@ export interface ScoringConfig {
   costBudget: number;
 }
 
+/** A public incident behind a problem. Only facts the source states. */
+export interface RealStory {
+  company: string;
+  date: string;
+  what: string[];
+  /** How the problem differs from what really happened. */
+  simplified: string;
+  source: { label: string; url: string };
+}
+
 export interface Challenge {
   id: string;
   order: number;
@@ -52,8 +62,10 @@ export interface Challenge {
   explanation: string[];
   /** "fix" (default): repair a broken design. "build": design a product from a blank canvas. */
   mode?: "fix" | "build";
-  /** Build problems: product area, e.g. "E-commerce". */
+  /** Build problems: product area, e.g. "E-commerce". Real-world problems: company and date. */
   category?: string;
+  /** Fix problems based on a public incident: what happened there, told after the player has solved it. */
+  realStory?: RealStory;
   /** Build problems: what the product must do, and how well. */
   requirements?: { functional: string[]; nonFunctional: string[] };
   /** Build problems: back-of-envelope numbers that lead to the traffic profile. */

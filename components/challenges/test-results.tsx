@@ -53,7 +53,7 @@ export function CriterionChip({ objective, result }: { objective: Objective; res
   return (
     <span
       className={cn(
-        "inline-flex rounded-md px-1.5 py-0.5 font-mono text-[10.5px]",
+        "inline-flex rounded-md px-1.5 py-0.5 font-mono text-[11px]",
         !result && "bg-white/[0.05] text-muted-foreground",
         result?.met && "bg-status-ok/10 text-status-ok",
         result && !result.met && "bg-status-crit/10 text-status-crit",
@@ -70,7 +70,7 @@ export function PassBadge({ passed }: { passed: boolean }) {
   return (
     <span
       className={cn(
-        "rounded px-1.5 py-px font-mono text-[10px] font-bold tracking-wider",
+        "rounded px-1.5 py-px font-mono text-[11px] font-bold tracking-wider",
         passed ? "bg-status-ok/15 text-status-ok" : "bg-status-crit/15 text-status-crit",
       )}
     >
@@ -103,9 +103,9 @@ export function HiddenTestCards() {
       {HIDDEN_TESTS.map((h, i) => (
         <div key={h.id} className="space-y-1 rounded-xl border border-dashed border-border bg-white/[0.01] p-3">
           <p className="flex items-center gap-2 text-[13px] font-semibold">
-            Hidden test {i + 1} <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[10px] font-normal text-muted-foreground">hidden</span>
+            Hidden test {i + 1} <span className="rounded bg-white/[0.06] px-1.5 font-mono text-[11px] font-normal text-muted-foreground">hidden</span>
           </p>
-          <p className="text-[11.5px] text-muted-foreground">Runs when you submit. Revealed if it fails.</p>
+          <p className="text-[12px] text-muted-foreground">Runs when you submit. Revealed if it fails.</p>
         </div>
       ))}
     </>
@@ -120,7 +120,7 @@ export function TestCaseCard({ test, result }: { test: TestCase; result?: TestRe
         {result && (result.passed ? <Check className="size-3.5 text-status-ok" aria-label="Passed" /> : <X className="size-3.5 text-status-crit" aria-label="Failed" />)}
         <p className="text-[13px] font-semibold">{test.title}</p>
       </div>
-      <p className="text-[11.5px] text-muted-foreground">{test.detail}</p>
+      <p className="text-[12px] text-muted-foreground">{test.detail}</p>
       <div className="flex flex-wrap gap-1">
         {test.objectives.map((o) => (
           <CriterionChip key={o.id} objective={o} result={result?.results.find((r) => r.objective.id === o.id)} />

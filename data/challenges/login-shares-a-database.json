@@ -1,0 +1,238 @@
+{
+  "id": "login-shares-a-database",
+  "order": 21,
+  "title": "Login Shares a Database",
+  "difficulty": "Medium",
+  "category": "GitHub, February 2026",
+  "summary": "Settings and login live in one database. A flood of settings updates means nobody can log in.",
+  "scenario": [
+    "Your developer site keeps two things in one database: who may log in, and each person's settings. That was simple, and for years it was fine.",
+    "Last week someone made the settings refresh much more often. Now it's Monday, everyone is back, and 1,800 settings updates a second hit a database that can take 1,000.",
+    "The settings aren't urgent, but logging in is, and both are failing. Make sure that settings can never take login down again."
+  ],
+  "requirements": {
+    "functional": [
+      "Let people log in",
+      "Save and refresh their settings",
+      "Keep login data in the SQL database"
+    ],
+    "nonFunctional": [
+      "Handle 6,000 requests/s: 4,200 logins and checks, 1,800 settings updates",
+      "Error rate at or below 1%",
+      "No single points of failure",
+      "Cost under $2,100 / month"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $2,100",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 2100
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "Developers",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "loadBalancer-1",
+          "kind": "loadBalancer",
+          "label": "Load Balancer",
+          "config": {
+            "capacity": 20000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 25
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Login service",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 5,
+            "costPerReplica": 70,
+            "handles": [
+              "read"
+            ]
+          }
+        },
+        {
+          "id": "appServer-2",
+          "kind": "appServer",
+          "label": "Settings service",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 2,
+            "costPerReplica": 70,
+            "handles": [
+              "write"
+            ]
+          }
+        },
+        {
+          "id": "cache-1",
+          "kind": "cache",
+          "label": "Login cache",
+          "config": {
+            "capacity": 50000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 60,
+            "cacheSizeGb": 32
+          }
+        },
+        {
+          "id": "sqlDb-1",
+          "kind": "sqlDb",
+          "label": "Shared DB",
+          "config": {
+            "capacity": 1000,
+            "latencyMs": 8,
+            "replicas": 2,
+            "costPerReplica": 200
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->loadBalancer-1",
+          "source": "client-1",
+          "target": "loadBalancer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-1",
+          "source": "loadBalancer-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-2",
+          "source": "loadBalancer-1",
+          "target": "appServer-2"
+        },
+        {
+          "id": "e:appServer-1->cache-1",
+          "source": "appServer-1",
+          "target": "cache-1"
+        },
+        {
+          "id": "e:appServer-1->sqlDb-1",
+          "source": "appServer-1",
+          "target": "sqlDb-1"
+        },
+        {
+          "id": "e:appServer-2->sqlDb-1",
+          "source": "appServer-2",
+          "target": "sqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "loadBalancer-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 20
+      },
+      "appServer-2": {
+        "x": 560,
+        "y": 220
+      },
+      "cache-1": {
+        "x": 840,
+        "y": -60
+      },
+      "sqlDb-1": {
+        "x": 840,
+        "y": 120
+      }
+    }
+  },
+  "traffic": {
+    "rps": 6000,
+    "readRatio": 0.7,
+    "hotKeyFraction": 0.8,
+    "staticFraction": 0
+  },
+  "allowedComponents": [
+    "client",
+    "loadBalancer",
+    "appServer",
+    "cache",
+    "queue",
+    "worker",
+    "sqlDb",
+    "nosqlDb",
+    "monitoring"
+  ],
+  "hints": [
+    "Run it and look at the Shared DB. Which of the two services sends it the most work: login, which has a cache, or settings?",
+    "More copies of a SQL database don't help with updates: every one still goes to the primary. What if the settings didn't live there at all?",
+    "Add a NoSQL database with 2 replicas and connect the Settings service to it. Then double-click the line from the Settings service to the Shared DB to remove it."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.35,
+      "reliability": 0.35,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 50,
+    "costBudget": 1800
+  },
+  "explanation": [
+    "When two features share a database, they also share its bad days. The less important one can take the important one down with it.",
+    "Give each its own storage. If settings get slow now, people can still log in and work. This is called isolation, or limiting the blast radius.",
+    "You don't need to split everything. Start with what everyone depends on, such as login, and keep anything that can grow suddenly away from it."
+  ],
+  "realStory": {
+    "company": "GitHub",
+    "date": "February 2026",
+    "what": [
+      "On Monday 9 February, a central database cluster for login and user management was overloaded, and services that depend on it were affected.",
+      "Two popular apps had been released with a mistake that made them read more than ten times as much. Separately, GitHub had changed how often a cache of user settings refreshes, from every 12 hours to every 2, for the launch of a new AI model.",
+      "All seemed fine over the weekend, when traffic is low. On Monday the normal peak, the updated apps and another model launch came together.",
+      "GitHub wrote that keeping the settings in that database had been chosen for simplicity, back when they were a few bytes per user. It is now moving them to a separate database cluster."
+    ],
+    "simplified": "In the real incident extra reads mattered as much as extra writes. Here the writes alone overload the database, so the cause is easier to see.",
+    "source": {
+      "label": "GitHub's own report",
+      "url": "https://github.blog/news-insights/company-news/addressing-githubs-recent-availability-issues-2/"
+    }
+  }
+}

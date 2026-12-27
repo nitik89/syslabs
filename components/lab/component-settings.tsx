@@ -57,7 +57,7 @@ function Choice<T extends string>({
           </option>
         ))}
       </select>
-      <p className="text-[11.5px] leading-snug text-muted-foreground">{current.detail}</p>
+      <p className="text-[12px] leading-snug text-muted-foreground">{current.detail}</p>
     </div>
   );
 }
@@ -70,11 +70,11 @@ function Toggle({ label, checked, onChange, detail }: { label: string; checked: 
         <span>{label}</span>
         <span className="relative inline-flex">
           <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-          <span className="h-5 w-9 rounded-full bg-white/[0.12] transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring" />
+          <span className="h-5 w-9 rounded-full bg-white/[0.12] transition-colors peer-checked:bg-brand-blue peer-focus-visible:ring-2 peer-focus-visible:ring-ring" />
           <span className="absolute left-0.5 top-0.5 size-4 rounded-full bg-background shadow transition-transform peer-checked:translate-x-4" />
         </span>
       </label>
-      <p className="text-[11.5px] leading-snug text-muted-foreground">{detail}</p>
+      <p className="text-[12px] leading-snug text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -100,7 +100,7 @@ function Section({ title, children, first }: { title: string; children: React.Re
   return (
     <details open={first} className="group rounded-xl border border-border">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2.5 outline-none hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <h4 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground group-open:text-foreground">{title}</h4>
+        <h4 className="text-[12px] font-semibold text-muted-foreground group-open:text-foreground">{title}</h4>
         <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true" />
       </summary>
       <div className="space-y-3 px-3 pb-3">{children}</div>
@@ -183,7 +183,7 @@ function IndexedColumns({ cfg, onChange }: { cfg: NodeConfig; onChange: (patch: 
       {cols.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {cols.map((c) => (
-            <li key={c} className="flex items-center gap-1 rounded-md bg-brand-blue/12 px-2 py-0.5 font-mono text-[11.5px] text-brand-blue">
+            <li key={c} className="flex items-center gap-1 rounded-md bg-brand-blue/12 px-2 py-0.5 font-mono text-[12px] text-brand-blue">
               {c}
               <button type="button" onClick={() => remove(c)} aria-label={`Remove index on ${c}`} className="rounded hover:text-foreground">
                 <X className="size-3" />
@@ -215,7 +215,7 @@ function IndexedColumns({ cfg, onChange }: { cfg: NodeConfig; onChange: (patch: 
           <Plus className="size-3.5" />
         </button>
       </div>
-      <p className="text-[11.5px] leading-snug text-muted-foreground">
+      <p className="text-[12px] leading-snug text-muted-foreground">
         Index the columns your busiest queries filter by (WHERE email = …). No indexes: every read scans the whole table. 1–3: the usual sweet spot. 4 or more: reads get
         faster still, but every write has to update every index.
       </p>
@@ -271,19 +271,19 @@ function RequestTypes({ cfg, traffic, onChange }: { cfg: NodeConfig; traffic: Tr
             </button>
           ))}
         </div>
-        <p className="text-[11.5px] leading-snug text-muted-foreground">{role ? role.detail : "A custom mix of request types."}</p>
+        <p className="text-[12px] leading-snug text-muted-foreground">{role ? role.detail : "A custom mix of request types."}</p>
       </div>
       <fieldset className="space-y-1.5">
         <legend className="mb-1.5 text-[13px]">Requests it handles</legend>
         {REQUEST_KINDS.map((k) => (
           <label key={k.cls} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border px-2.5 py-2 hover:bg-white/[0.03]">
-            <input type="checkbox" checked={on(k.cls)} onChange={() => toggle(k.cls)} className="mt-0.5 size-3.5 accent-[var(--primary)]" />
+            <input type="checkbox" checked={on(k.cls)} onChange={() => toggle(k.cls)} className="mt-0.5 size-3.5 accent-[var(--brand-blue)]" />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="text-[13px] font-medium">{k.label}</span>
-                <span className="font-mono text-[10.5px] text-muted-foreground">{k.verbs}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{k.verbs}</span>
               </span>
-              <span className="block text-[11.5px] leading-snug text-muted-foreground">{k.detail}</span>
+              <span className="block text-[12px] leading-snug text-muted-foreground">{k.detail}</span>
             </span>
           </label>
         ))}
@@ -355,7 +355,7 @@ export function ComponentSettings({
             onChange={(e) => onChange({ maxConnections: Math.max(1, Number(e.target.value) || 1) })}
             className="h-8 w-full rounded-lg border border-input bg-input/30 px-2 font-mono text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-          <p className="text-[11.5px] leading-snug text-muted-foreground">
+          <p className="text-[12px] leading-snug text-muted-foreground">
             How many queries it works on at the same time. Each query holds a connection for about {cfg.latencyMs} ms, so {cfg.maxConnections ?? 100} connections can run
             about {Math.round(limit).toLocaleString("en-US")} queries a second.
           </p>
@@ -539,7 +539,7 @@ export function ComponentSettings({
   if (sections.length === 0) return null;
   return (
     <div className="space-y-2">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Settings</p>
+      <p className="text-[11px] font-semibold text-muted-foreground">Settings</p>
       {sections.map((el, i) => (i === 0 && isValidElement<{ first?: boolean }>(el) ? cloneElement(el, { first: true }) : el))}
     </div>
   );
@@ -555,15 +555,15 @@ export function ComponentGuideCard({ behavior, simBehavior }: { behavior: BaseKi
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-start gap-2 p-3 text-left">
         <BookOpen className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[12.5px] font-semibold">In plain words</span>
-          <span className={cn("block text-[12.5px] leading-snug text-muted-foreground", !open && "line-clamp-2")}>
-            {g.what} <span className="italic">Like {g.analogy.charAt(0).toLowerCase() + g.analogy.slice(1)}</span>
+          <span className="block text-[13px] font-semibold">In plain words</span>
+          <span className={cn("block text-[13px] leading-snug text-muted-foreground", !open && "line-clamp-2")}>
+            {g.what} <span>Like {g.analogy.charAt(0).toLowerCase() + g.analogy.slice(1)}</span>
           </span>
         </span>
         {open ? <ChevronDown className="mt-0.5 size-4 shrink-0" /> : <ChevronRight className="mt-0.5 size-4 shrink-0" />}
       </button>
       {open && (
-        <div className="space-y-3 border-t border-brand-blue/20 p-3 text-[12.5px] leading-relaxed">
+        <div className="space-y-3 border-t border-brand-blue/20 p-3 text-[13px] leading-relaxed">
           <div>
             <p className="font-semibold">Use it when</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">

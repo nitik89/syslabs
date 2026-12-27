@@ -15,6 +15,7 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useStore,
   type Connection,
   type OnConnectEnd,
   type EdgeChange,
@@ -121,6 +122,8 @@ export interface DesignerProps {
   brief?: DesignRequirements;
   /** Workspace layout (problem pages): a bar across the top. When set, Run lives there instead of the canvas toolbar. */
   header?: (ctx: DesignerContext) => ReactNode;
+  /** Problem workspace: keep the settings panel closed until a component is double-clicked, to leave the canvas more room. */
+  settingsClosed?: boolean;
   /** A panel left of the palette (problem description). */
   leftPanel?: ReactNode;
   /** Shown over the canvas (e.g. the on-call page, or a getting-started guide). */
@@ -161,6 +164,7 @@ function DesignerInner({
   resultsExtra,
   brief,
   header,
+  settingsClosed,
   leftPanel,
   canvasOverlay,
   consoleIdle,
@@ -207,6 +211,8 @@ function DesignerInner({
   const [mobilePane, setMobilePane] = useState<MobilePane>(leftPanel ? "problem" : "design");
   // Small screens: the components list slides over the canvas instead of sitting beside it.
   const [mobilePalette, setMobilePalette] = useState(false);
+  // Problem pages start with just add, undo and redo; the rest of the toolbar is behind "More tools". The Lab shows it all.
+  const [allTools, setAllTools] = useState(!header);
   // The guided tour opens and closes the drawer to show the real list.
   useEffect(() => {
     const onTour = (e: Event) => setMobilePalette(Boolean((e as CustomEvent<boolean>).detail));
@@ -239,10 +245,10 @@ function DesignerInner({
     // Tablets (below 1280px): start with the components column collapsed so the canvas isn't squeezed;
     // the toolbar's Components button brings it back.
     if (window.matchMedia("(max-width: 1279.98px)").matches) void Promise.resolve().then(() => setShowPalette(false));
-    else if (workspace) void Promise.resolve().then(() => setShowPanel(true));
+    else if (workspace && !settingsClosed) void Promise.resolve().then(() => setShowPanel(true));
     if (!isNarrow()) return;
     void Promise.resolve().then(() => setShowPanel(false));
-  }, [workspace]);
+  }, [workspace, settingsClosed]);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
     const sync = () => setFullscreen(document.fullscreenElement === rootRef.current);
@@ -255,6 +261,16 @@ function DesignerInner({
   }, []);
   const rf = useReactFlow<SysNode, FlowEdge>();
   const { theme } = useTheme();
+  // Keep the whole design in view while the canvas changes size (late panels, window resizes),
+  // until the user pans or zooms: from then on the view is theirs.
+  const canvasW = useStore((s) => s.width);
+  const canvasH = useStore((s) => s.height);
+  const viewMoved = useRef(false);
+  useEffect(() => {
+    if (!canvasW || !canvasH || viewMoved.current) return;
+    const id = requestAnimationFrame(() => void rf.fitView({ padding: 0.06, maxZoom: 1 }));
+    return () => cancelAnimationFrame(id);
+  }, [canvasW, canvasH, rf]);
   // Re-fit when a drawer opens or closes, so the design uses the space it gains (skip the first render).
   const drawersReady = useRef(false);
   useEffect(() => {
@@ -583,11 +599,24 @@ function DesignerInner({
   }, [run, restore]);
 
   // Debounced autosave hook for drafts.
+  const unsaved = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!onDocChange) return;
-    const t = setTimeout(() => onDocChange(flowToDoc(nodes, edges, traffic, requirements)), 400);
+    const save = () => {
+      unsaved.current = null;
+      onDocChange(flowToDoc(nodes, edges, traffic, requirements));
+    };
+    unsaved.current = save;
+    const t = setTimeout(save, 400);
     return () => clearTimeout(t);
   }, [nodes, edges, traffic, requirements, onDocChange]);
+  // Closing or refreshing within those 400 ms must not lose the last edit. Not done on unmount: the canvas also
+  // unmounts when it's reset, and saving then would bring the old design back.
+  useEffect(() => {
+    const flush = () => unsaved.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, []);
 
   const focusNode = useCallback(
     (id: string) => {
@@ -783,6 +812,10 @@ function DesignerInner({
             toast("Connection removed", { action: { label: "Undo", onClick: () => restore("undo") }, duration: 4000 });
           }}
           zoomOnDoubleClick={false}
+          // The event is null when code moves the view, so only a real pan or zoom counts.
+          onMoveStart={(e) => {
+            if (e) viewMoved.current = true;
+          }}
           onNodeDoubleClick={(_, n) => {
             selectOnly(n.id);
             setTab("inspect");
@@ -821,7 +854,7 @@ function DesignerInner({
               trafficOpen && "sm:max-w-[calc(100%-370px)]",
             )}>
             {/* A narrow canvas keeps the toolbar on one line: secondary buttons drop their labels (names stay for screen readers and tooltips). */}
-            <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-border bg-popover/90 p-1.5 shadow-[0_12px_32px_-12px_var(--shadow)] backdrop-blur-md @max-[880px]/canvas:[&_button:not([data-keep-label]):not([role=menuitemradio])]:gap-0 @max-[880px]/canvas:[&_button:not([data-keep-label]):not([role=menuitemradio])]:text-[0px]">
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-border bg-popover p-1.5 shadow-[0_12px_32px_-12px_var(--shadow)] @max-[880px]/canvas:[&_button:not([data-keep-label]):not([role=menuitemradio])]:gap-0 @max-[880px]/canvas:[&_button:not([data-keep-label]):not([role=menuitemradio])]:text-[0px]">
               <Button
                 size="sm"
                 variant={workspace && mobilePalette ? "secondary" : "default"}
@@ -857,12 +890,14 @@ function DesignerInner({
               <Button variant="ghost" size="icon-sm" onClick={() => restore("redo")} disabled={!canRedo} aria-label="Redo" title="Redo (⇧⌘Z)">
                 <Redo2 />
               </Button>
-              {actions && (
+              {allTools && actions && (
                 <>
                   <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
                   <Slot render={actions} ctx={ctx} />
                 </>
               )}
+              {allTools && (
+              <>
               <span className="mx-1 h-5 w-px bg-border max-lg:hidden" aria-hidden="true" />
               <Button
                 variant="ghost"
@@ -897,6 +932,18 @@ function DesignerInner({
                   <SlidersHorizontal /> <span className="max-sm:hidden">Details</span>
                 </Button>
               )}
+              </>
+              )}
+              {workspace && (
+                <>
+                  <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+                  <Button variant="ghost" size="sm" onClick={() => setAllTools((o) => !o)} aria-expanded={allTools} data-keep-label className="relative">
+                    {allTools ? "Fewer tools" : "More tools"}
+                    {/* A what-if load changes every result, so say so even while its switch is hidden. */}
+                    {whatIf && !allTools && <span className="absolute right-1 top-1 size-1.5 rounded-full bg-status-warn" title="Running with a what-if load" />}
+                  </Button>
+                </>
+              )}
             </div>
           </Panel>
           {tick && (
@@ -904,13 +951,13 @@ function DesignerInner({
               <div
                 role="status"
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-[11.5px] backdrop-blur-md",
+                  "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[13px] tabular-nums",
                   paging ? "border-status-crit/40 bg-status-crit/15 text-status-crit" : "border-status-ok/30 bg-status-ok/10 text-status-ok",
                 )}
               >
                 <span className={cn("size-1.5 rounded-full bg-current", playing && "animate-pulse")} aria-hidden="true" />
-                {paging ? "PAGER" : "LIVE SIM"} · p99 {fmtLatency(tick.p99)}
-                {hottest && ` · ${hottestName} ${Math.round(hottest[1] * 100)}% busy`}
+                {paging ? "Failing" : "Working"}: slowest 1% wait {fmtLatency(tick.p99)}
+                {hottest && `, ${hottestName} ${Math.round(hottest[1] * 100)}% busy`}
               </div>
             </Panel>
           )}
@@ -919,7 +966,7 @@ function DesignerInner({
 
         {nodes.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-            <div className="flex max-w-xs flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-background/70 px-6 py-8 text-center backdrop-blur">
+            <div className="flex max-w-xs flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-background/70 px-6 py-8 text-center">
               <Boxes className="size-6 text-brand-cyan" aria-hidden="true" />
               <p className="text-sm font-medium">Empty canvas</p>
               <p className="text-xs text-muted-foreground">
@@ -947,7 +994,7 @@ function DesignerInner({
             label: "3D",
             content: (
               <div className="flex h-full min-h-[240px] flex-col gap-2">
-                <p className="text-[11.5px] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   {shown
                     ? "Tower height is how busy each component is; colour is its health. Red requests are dropped. Scrub the timeline to replay."
                     : "Your design in 3D. Press Run to see load, health and dropped requests."}
@@ -993,14 +1040,14 @@ function DesignerInner({
         )}
       >
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-0">
-          <div className="sticky top-0 z-10 flex items-center gap-1.5 border-b border-border bg-sidebar/95 p-2 backdrop-blur">
+          <div className="sticky top-0 z-10 flex items-center gap-1.5 border-b border-border bg-sidebar p-2">
             <TabsList className="flex-1">
               <TabsTrigger value="inspect">{selected ? "Component" : workspace ? "Settings" : "Traffic"}</TabsTrigger>
               {!workspace && (
               <TabsTrigger value="requirements" title="Functional and non-functional requirements">
                 Reqs
                 {requirements.functional.length + requirements.nonFunctional.length > 0 && (
-                  <span className="ml-1 font-mono text-[10px] text-muted-foreground">{requirements.functional.length + requirements.nonFunctional.length}</span>
+                  <span className="ml-1 font-mono text-[11px] text-muted-foreground">{requirements.functional.length + requirements.nonFunctional.length}</span>
                 )}
               </TabsTrigger>
               )}
@@ -1039,16 +1086,16 @@ function DesignerInner({
                     <MousePointerClick className="size-5" aria-hidden="true" />
                   </span>
                   <p className="mt-3 text-[14px] font-semibold">Nothing picked yet</p>
-                  <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">Click any box on the canvas and its knobs show up here.</p>
+                  <p className="mt-1 text-[13px] leading-snug text-muted-foreground">Click any box on the canvas and its knobs show up here.</p>
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Quick moves</p>
+                  <p className="mb-2 text-[11px] font-semibold text-muted-foreground">Quick moves</p>
                   <ul className="grid grid-cols-2 gap-2">
                     {QUICK_MOVES.map(({ icon: Icon, title, how }) => (
                       <li key={title} className="rounded-xl border border-border bg-white/[0.02] p-2.5">
                         <Icon className="size-4 text-brand-blue" aria-hidden="true" />
-                        <p className="mt-1.5 text-[12.5px] font-medium">{title}</p>
-                        <p className="text-[11.5px] leading-snug text-muted-foreground">{how}</p>
+                        <p className="mt-1.5 text-[13px] font-medium">{title}</p>
+                        <p className="text-[12px] leading-snug text-muted-foreground">{how}</p>
                       </li>
                     ))}
                   </ul>
@@ -1057,7 +1104,7 @@ function DesignerInner({
             ) : (
               <div className="space-y-5">
                 <TrafficControls traffic={traffic} onChange={changeTraffic} base={briefTraffic} />
-                <p className="flex gap-2.5 rounded-xl border border-dashed border-border p-3 text-[11.5px] leading-relaxed text-muted-foreground">
+                <p className="flex gap-2.5 rounded-xl border border-dashed border-border p-3 text-[12px] leading-relaxed text-muted-foreground">
                   <MousePointerClick className="mt-0.5 size-4 shrink-0 text-brand-blue" aria-hidden="true" />
                   <span>Select a component to tune its capacity, replicas and cost, or connect it by keyboard. Double-click a name to rename it.</span>
                 </p>

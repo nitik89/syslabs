@@ -90,9 +90,9 @@ function Leaderboard() {
                 <Avatar name={r.display_name || r.username} url={r.avatar_url} className="size-9" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold">
-                    {r.display_name || r.username} {me && <span className="ml-1 rounded bg-brand-blue/15 px-1.5 font-mono text-[10.5px] text-brand-blue">you</span>}
+                    {r.display_name || r.username} {me && <span className="ml-1 rounded bg-brand-blue/15 px-1.5 font-mono text-[11px] text-brand-blue">you</span>}
                   </p>
-                  <p className="truncate font-mono text-[11.5px] text-muted-foreground">@{r.username} · level {levelOf(r.xp).level}</p>
+                  <p className="truncate font-mono text-[12px] text-muted-foreground">@{r.username} · level {levelOf(r.xp).level}</p>
                 </div>
                 <div className="hidden text-right font-mono text-[12px] text-muted-foreground sm:block">
                   {r.solved} solved
@@ -101,7 +101,7 @@ function Leaderboard() {
                 </div>
                 <div className="w-24 text-right">
                   <p className="font-mono text-[16px] font-semibold tabular-nums">{r.xp.toLocaleString("en-US")}</p>
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">XP</p>
+                  <p className="text-[11px] text-muted-foreground">XP</p>
                 </div>
               </Link>
             </li>
@@ -142,10 +142,10 @@ function StreakStrip({ days }: { days: string[] }) {
           className={cn(
             "flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center",
             d.on ? "border-status-warn/40 bg-status-warn/10" : "border-border bg-white/[0.02]",
-            d.isToday && "ring-2 ring-primary/60",
+            d.isToday && "ring-2 ring-brand-blue/60",
           )}
         >
-          <span className="font-mono text-[10px] uppercase text-muted-foreground">{WEEKDAY[(d.date.getDay() + 6) % 7].slice(0, 2)}</span>
+          <span className="text-[11px] text-muted-foreground">{WEEKDAY[(d.date.getDay() + 6) % 7].slice(0, 2)}</span>
           <span className="text-[14px] font-semibold tabular-nums">{d.date.getDate()}</span>
           <Flame className={cn("size-3.5", d.on ? "text-status-warn" : "text-muted-foreground/25")} aria-label={d.on ? "Active" : "Not active"} />
         </li>
@@ -178,12 +178,12 @@ function Heatmap({ days }: { days: string[] }) {
         <span />
         <div className="grid grid-cols-[repeat(26,0.875rem)] gap-1">
           {months.map((m, i) => (
-            <span key={i} className="overflow-visible whitespace-nowrap font-mono text-[10px] text-muted-foreground">
+            <span key={i} className="overflow-visible whitespace-nowrap font-mono text-[11px] text-muted-foreground">
               {m}
             </span>
           ))}
         </div>
-        <div className="grid grid-rows-[repeat(7,0.875rem)] gap-1 font-mono text-[10px] leading-none text-muted-foreground">
+        <div className="grid grid-rows-[repeat(7,0.875rem)] gap-1 font-mono text-[11px] leading-none text-muted-foreground">
           {WEEKDAY.map((d, i) => (
             <span key={d} className="flex items-center">
               {i % 2 === 0 ? d : ""}
@@ -200,7 +200,7 @@ function Heatmap({ days }: { days: string[] }) {
           ))}
         </div>
       </div>
-      <div className="flex items-center gap-3 font-mono text-[10.5px] text-muted-foreground">
+      <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-[3px] bg-white/[0.06]" /> no activity
         </span>
@@ -240,7 +240,7 @@ function Profile({ username }: { username: string }) {
   return (
     <div className="space-y-5">
       {/* Identity */}
-      <header className="surface relative overflow-hidden rounded-3xl">
+      <header className="surface relative overflow-hidden rounded-2xl">
         <div className="h-24 bg-brand-blue/15" aria-hidden="true">
           <div className="bg-dots h-full opacity-60" />
         </div>
@@ -253,7 +253,7 @@ function Profile({ username }: { username: string }) {
             </p>
           </div>
           <div className="w-full max-w-56 space-y-1.5">
-            <div className="flex justify-between font-mono text-[11.5px]">
+            <div className="flex justify-between font-mono text-[12px]">
               <span className="font-semibold">Level {level}</span>
               <span className="text-muted-foreground">{toNext} XP to {level + 1}</span>
             </div>
@@ -271,7 +271,7 @@ function Profile({ username }: { username: string }) {
             <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
               <t.icon className={cn("size-3.5", t.tone)} aria-hidden="true" /> {t.label}
             </p>
-            <p className="mt-1.5 text-[26px] font-semibold tracking-tight tabular-nums">
+            <p className="mt-1.5 text-[24px] font-semibold tracking-tight tabular-nums">
               {t.value} <span className="text-[13px] font-normal text-muted-foreground">{t.unit}</span>
             </p>
           </div>
@@ -284,7 +284,7 @@ function Profile({ username }: { username: string }) {
           <h2 className="flex items-center gap-2 text-[15px] font-semibold">
             <Flame className="size-4 text-status-warn" aria-hidden="true" /> {streak > 0 ? `${streak}-day streak` : "No active streak"}
           </h2>
-          <span className="font-mono text-[11.5px] text-muted-foreground">
+          <span className="font-mono text-[12px] text-muted-foreground">
             longest {best} {best === 1 ? "day" : "days"} · {p.active_days} active days in total
           </span>
         </div>
@@ -297,7 +297,7 @@ function Profile({ username }: { username: string }) {
         <section className="surface space-y-4 rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold">Completed problems</h2>
-            <span className="font-mono text-[11.5px] text-muted-foreground">
+            <span className="font-mono text-[12px] text-muted-foreground">
               {done.length} / {ALL.length}
             </span>
           </div>
@@ -322,7 +322,7 @@ function Profile({ username }: { username: string }) {
             <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
               {done.map((c) => (
                 <li key={c.id}>
-                  <Link href={`${c.mode === "build" ? "/build" : "/challenges"}/${c.id}`} className="flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] transition-colors hover:bg-white/[0.03]">
+                  <Link href={`${c.mode === "build" ? "/build" : "/challenges"}/${c.id}`} className="flex items-center gap-3 px-3.5 py-2.5 text-[14px] transition-colors hover:bg-white/[0.03]">
                     <CheckCircle2 className="size-4 shrink-0 text-status-ok" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
                     <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{c.mode === "build" ? c.category : "Challenge"}</span>
@@ -343,17 +343,17 @@ function Profile({ username }: { username: string }) {
               return (
                 <li key={st.id} className="space-y-1.5">
                   <div className="flex items-center gap-2 text-[13px]">
-                    <span className="flex size-5 items-center justify-center rounded-full font-mono text-[10px] font-bold text-background" style={{ background: st.color }}>
+                    <span className="flex size-5 items-center justify-center rounded-full bg-white/[0.08] text-[11px] font-semibold tabular-nums">
                       {i + 1}
                     </span>
                     <span className="flex-1 font-medium">{st.title}</span>
-                    <span className="font-mono text-[11.5px] text-muted-foreground">
+                    <span className="font-mono text-[12px] text-muted-foreground">
                       {n}/{st.problems.length}
                     </span>
                   </div>
                   <div className="flex gap-0.5">
                     {st.problems.map((id) => (
-                      <span key={id} className="h-1.5 flex-1 rounded-full" title={BY_ID.get(id)?.title} style={{ background: solved.has(id) ? st.color : "color-mix(in oklch, var(--ink) 7%, transparent)" }} />
+                      <span key={id} className="h-1.5 flex-1 rounded-full" title={BY_ID.get(id)?.title} style={{ background: solved.has(id) ? "var(--brand-blue)" : "color-mix(in oklch, var(--ink) 7%, transparent)" }} />
                     ))}
                   </div>
                 </li>
@@ -389,12 +389,12 @@ function Shared({ id }: { id: string }) {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-blue">Shared design{problem && ` · ${problem.title}`}</p>
+          <p className="text-[11px] font-semibold text-brand-blue">Shared design{problem && ` · ${problem.title}`}</p>
           <h1 className="text-2xl font-semibold tracking-tight">{d.name}</h1>
           <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
             {d.owner && (
               <Link href={`/u/${d.owner.username}`} className="flex items-center gap-1.5 hover:text-foreground">
-                <Avatar name={d.owner.display_name || d.owner.username} url={d.owner.avatar_url} className="size-5 text-[9px]" />@{d.owner.username}
+                <Avatar name={d.owner.display_name || d.owner.username} url={d.owner.avatar_url} className="size-5 text-[11px]" />@{d.owner.username}
               </Link>
             )}
             · {fmtDate(d.created_at)} · {nodes} components · ${Math.round(cost).toLocaleString("en-US")}/month

@@ -14,6 +14,40 @@ function clock(iso: string) {
 }
 
 describe("repo", () => {
+  it("marks a lesson as read once, counts the day, and forgets it on reset", async () => {
+    const repo = createRepo(createMemoryDriver(), clock("2026-01-01T10:00:00").now);
+    await repo.markLessonRead("caching");
+    await repo.markLessonRead("caching");
+    expect(await repo.getLessonsRead()).toEqual(["caching"]);
+    expect((await repo.getProgress()).activeDays).toEqual(["2026-01-01"]);
+    await repo.resetProgress();
+    expect(await repo.getLessonsRead()).toEqual([]);
+  });
+
+  it("keeps an interview plan, ignores a broken one, and drops it on reset", async () => {
+    const driver = createMemoryDriver();
+    const repo = createRepo(driver);
+    const plan = { start: "2026-12-27", date: "2027-01-10", minutes: 60, days: [["caching"]] };
+    expect(await repo.getPlan()).toBeNull();
+    await repo.setPlan(plan);
+    expect(await repo.getPlan()).toEqual(plan);
+    await driver.set("plan", { date: "soon" });
+    expect(await repo.getPlan()).toBeNull();
+    await repo.setPlan(plan);
+    await repo.resetProgress();
+    expect(await repo.getPlan()).toBeNull();
+  });
+
+  it("records drill rounds newest first and counts the day as active", async () => {
+    const c = clock("2026-01-01T10:00:00");
+    const repo = createRepo(createMemoryDriver(), c.now);
+    await repo.saveDrillRound(3, 5);
+    c.set("2026-01-02T10:00:00");
+    await repo.saveDrillRound(5, 5);
+    expect((await repo.getDrillRounds()).map((r) => r.right)).toEqual([5, 3]);
+    expect((await repo.getProgress()).activeDays).toEqual(["2026-01-01", "2026-01-02"]);
+  });
+
   it("saves, updates and deletes designs", async () => {
     const c = clock("2026-01-01T10:00:00");
     const repo = createRepo(createMemoryDriver(), c.now);

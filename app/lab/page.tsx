@@ -11,7 +11,7 @@ export default function LabPage() {
       <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 md:px-6">
         <div className="min-w-0">
           <h1 className="text-lg font-semibold tracking-tight">Lab</h1>
-          <p className="truncate text-xs text-muted-foreground">Free-form canvas. Build any architecture and stress it with the simulator.</p>
+          <p className="truncate text-xs text-muted-foreground">An empty canvas to try your own ideas. Nothing here is graded.</p>
         </div>
         <SimulatedTag />
       </div>

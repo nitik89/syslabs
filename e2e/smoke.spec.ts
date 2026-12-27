@@ -42,7 +42,7 @@ test("every page renders with honest empty states", async ({ page }) => {
   await page.goto("/progress");
   await expect(page.getByText("No progress yet")).toBeVisible();
   await page.goto("/challenges");
-  await expect(page.locator("main li a")).toHaveCount(16);
+  await expect(page.locator("main li a")).toHaveCount(14);
   await page.goto("/challenges/does-not-exist");
   await expect(page.getByText("No route to this page")).toBeVisible();
   expect(errors.filter((e) => !e.includes("404"))).toEqual([]);
@@ -85,7 +85,7 @@ test("challenge: fix the overloaded database and pass", async ({ page }) => {
   await page.goto("/challenges/overloaded-database");
   await expect(nodes(page)).toHaveCount(4);
   // The alert that paged you sits above the problem, and the broken system is already running on the canvas.
-  await expect(page.getByText(/PAGE: error rate/)).toBeVisible();
+  await expect(page.getByText(/Alert: error rate/)).toBeVisible();
   await expect(page.getByText(/tests passing/)).toBeVisible();
 
   // Problem pages keep components in a drawer over the canvas.
@@ -103,7 +103,7 @@ test("challenge: fix the overloaded database and pass", async ({ page }) => {
 
   await expect(page.getByText("Accepted", { exact: true })).toBeVisible();
   await expect(page.getByText("Solved", { exact: true }).first()).toBeVisible();
-  await page.getByRole("tab", { name: /Submissions/ }).click();
+  await page.getByRole("tab", { name: /Attempts/ }).click();
   await expect(page.getByText(/score \d+/).first()).toBeVisible();
 
   // The on-call page doesn't come back once seen (wait for the draft autosave first).
@@ -117,7 +117,7 @@ test("challenge: fix the overloaded database and pass", async ({ page }) => {
   await expect(page).toHaveURL(/\/challenges\/single-point-of-failure/);
 
   await page.goto("/progress");
-  await expect(page.getByText("1 / 52")).toBeVisible();
+  await expect(page.getByText("1 / 59")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -243,17 +243,18 @@ test("lab: import a design file straight from Load", async ({ page }) => {
 test("build: product problems with requirements and a reference architecture", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/build");
-  await expect(page.getByRole("heading", { name: "Design real products from scratch" })).toBeVisible();
-  await expect(page.locator("main li a")).toHaveCount(36);
+  await expect(page.getByRole("heading", { name: "Design a system from scratch" })).toBeVisible();
+  await expect(page.locator("main li a")).toHaveCount(38);
 
   await page.getByRole("link", { name: /Shopping App/ }).click();
   await expect(page).toHaveURL(/\/build\/shopping-app/);
   await expect(nodes(page)).toHaveCount(1); // blank canvas: just the users
 
   await expect(page.getByText("Place orders without overselling stock")).toBeVisible();
-  await expect(page.getByText(/Back-of-envelope/i)).toBeVisible();
+  await expect(page.getByText("Rough numbers")).toBeVisible();
 
   // The unchanged reference passes but earns nothing.
+  await page.getByRole("button", { name: "More tools" }).click();
   await page.getByRole("button", { name: "Reveal solution", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Reveal solution" }).click();
   await expect(nodes(page)).toHaveCount(12);
@@ -274,6 +275,7 @@ test("build: product problems with requirements and a reference architecture", a
 
 test("challenges can reveal their solution", async ({ page }) => {
   await page.goto("/challenges/missing-index");
+  await page.getByRole("button", { name: "More tools" }).click();
   await page.getByRole("button", { name: "Reveal solution", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Reveal solution" }).click();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
@@ -331,4 +333,134 @@ test("guided solve: builds the fix on the canvas, then the learner submits", asy
   await page.getByRole("button", { name: "Start building" }).click();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByText("Accepted", { exact: true })).toBeVisible();
+});
+
+test("beginner path: home, a lesson, the next step, and home remembers", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/");
+  // Six sections, no more.
+  await expect(page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link")).toHaveCount(6);
+  await page.getByRole("link", { name: "Start step 1" }).click();
+  await expect(page.getByRole("heading", { name: "How a request travels" })).toBeVisible();
+  await expect(page.getByText("Under the hood")).toBeHidden(); // the long part is folded away
+  await page.getByRole("button", { name: /Done, next step/ }).click();
+  // level 1: the previous page also names this lesson, as its next step.
+  await expect(page.getByRole("heading", { name: "Caching, hit ratio and hot keys", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: /Done, next step/ }).click();
+  await expect(page).toHaveURL(/\/challenges\/overloaded-database/);
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Your next step" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The Overloaded Database" })).toBeVisible();
+
+  await page.getByRole("link", { name: /2 of \d+ steps done/ }).click();
+  await expect(page.getByLabel("Done", { exact: true })).toHaveCount(2);
+  await expect(page.locator('[aria-current="step"]')).toContainText("The Overloaded Database");
+  // Tabs lead to the other pages of the section.
+  await page.getByRole("navigation", { name: "Learn" }).getByRole("link", { name: "Cheat sheet" }).click();
+  await expect(page.getByRole("heading", { name: "Words to know" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the site tour never opens by itself and opens from the landing page", async ({ browser }) => {
+  // A fresh context without the tour-done flags: a real first visit.
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/");
+  const start = page.getByRole("button", { name: "Take the tour", exact: true }).last();
+  await expect(page.getByRole("heading", { name: /Design systems/ })).toBeVisible();
+  await page.waitForTimeout(1500); // it used to open after 0.9 s
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await start.click();
+  await expect(page.getByRole("heading", { name: /Welcome to SysLab/ })).toBeVisible();
+  await page.getByRole("button", { name: "Skip tour" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("mock interview: the canvas gets the room, and the brief can be hidden", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/interview/mock-pastebin");
+  await page.getByRole("button", { name: /Start the 45-minute clock/ }).click();
+  const width = async () => (await page.locator(".react-flow").boundingBox())!.width;
+  await expect.poll(width).toBeGreaterThan(900); // was 556 with the empty settings panel open
+  await expect(page.getByLabel("Your stats")).toBeHidden(); // the search and stats bar makes way too
+  await expect(page.getByText(/drag from the dot on its edge/)).toBeVisible();
+  await page.getByRole("tab", { name: "Estimates" }).click();
+  await page.getByRole("button", { name: "Hide brief" }).click();
+  await expect.poll(width).toBeGreaterThan(1200);
+  await expect(page.getByRole("tab", { name: "Requirements" })).toBeHidden();
+  // Settings open when a component needs them.
+  await nodes(page).first().dblclick({ position: { x: 100, y: 45 } });
+  await expect(page.getByRole("tab", { name: "Component" })).toBeVisible();
+  await page.getByRole("button", { name: "Show brief" }).click();
+  await expect(page.getByRole("tab", { name: "Requirements" })).toBeVisible();
+  await page.getByRole("button", { name: /bring the twist now/ }).click();
+  await expect(page.getByText("Lose any one component").first()).toBeVisible();
+});
+
+test("real world: newest outage first, and the true story comes with the solution", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/real-world");
+  const cards = page.locator("main li a");
+  await expect(cards).toHaveCount(7);
+  await expect(cards.first()).toContainText("GitHub, February 2026");
+  await cards.first().click();
+  await expect(page.getByText(/Based on a real outage: GitHub/)).toBeVisible();
+  // It opens at /challenges/…, but the menu and the back arrow stay in Real world.
+  await expect(page.getByRole("navigation", { name: "Main", exact: true }).locator('[aria-current="page"]')).toHaveAttribute("href", "/real-world");
+  await expect(page.getByRole("region", { name: "What really happened" })).toBeHidden();
+
+  await page.getByRole("tab", { name: "Solution" }).click();
+  await page.getByRole("button", { name: "Read anyway" }).click();
+  await expect(page.getByRole("region", { name: "What really happened" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /GitHub's own report/ })).toHaveAttribute("href", /^https:\/\/github\.blog\//);
+  await page.locator('main a[href="/real-world"]').first().click();
+  await expect(cards).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
+
+test("estimation drills: five questions, a score, and it is remembered", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/drills");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const answer = page.getByRole("textbox", { name: /Your answer/ });
+  await answer.fill("lots");
+  await answer.press("Enter");
+  await expect(page.getByText(/Type a number above zero/)).toBeVisible();
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByText(`Question ${i} of 5`)).toBeVisible();
+    await answer.fill("900 billion"); // far too high for every question
+    await answer.press("Enter");
+    await expect(page.getByText(/Not close: about .* times too high/)).toBeVisible();
+    await page.getByRole("button", { name: i < 5 ? "Next question" : "See your score" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "0 of 5 close enough" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("0 of 5")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("interview plan: make it on Home, tick off a step, remove it", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/learn/request-path");
+  await page.getByRole("button", { name: /Done, next step/ }).click();
+  await expect(page).not.toHaveURL(/request-path/);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Make a plan" }).click();
+  const inTenDays = await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 10);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  await page.getByLabel("Interview date").fill(inTenDays);
+  await page.getByRole("button", { name: "Make the plan" }).click();
+  await expect(page.getByRole("heading", { name: "10 days until your interview" })).toBeVisible();
+  const plan = page.getByRole("region", { name: "10 days until your interview" });
+  await plan.getByRole("link", { name: /Read: Caching/ }).click();
+  await page.getByRole("button", { name: /Done, next step/ }).click();
+  await expect(page).toHaveURL(/overloaded-database/);
+  await page.goto("/");
+  await expect(plan.getByText(/1 of \d+ planned steps done/)).toBeVisible();
+  await plan.getByRole("button", { name: "Remove plan" }).click();
+  await expect(page.getByRole("button", { name: "Make a plan" })).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Award, CalendarDays, CheckCircle2, Flame, FolderOpen, Sparkles, Trash2, Trophy } from "lucide-react";
+import { Award, CheckCircle2, FolderOpen, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { CHALLENGES, getChallenge, problemPath } from "@/data/challenges";
-import { DESIGNS, getDesign } from "@/data/designs";
+import { getChallenge, problemPath } from "@/data/challenges";
+import { getDesign } from "@/data/designs";
+import { DESIGN_PROBLEMS, FIX_PROBLEMS, REAL_PROBLEMS } from "@/lib/path";
 import type { Challenge } from "@/lib/challenges/types";
 import { ScoreChart, DifficultyChart } from "./progress-charts";
 import { currentStreak, getRepo, longestStreak, type SavedDesign } from "@/lib/storage";
@@ -21,15 +22,17 @@ import { useProgressData } from "./use-progress";
 export function ProgressView() {
   const { data, reload } = useProgressData();
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [track, setTrack] = useState<"challenges" | "build">("challenges");
+  const [track, setTrack] = useState<"fix" | "real" | "design">("fix");
 
   if (data.status === "loading") return <LoadingBlock label="Loading your progress…" />;
   if (data.status === "error") return <ErrorBlock message={data.message} onRetry={reload} />;
 
   const { progress, designs, today } = data;
-  const passed = [...CHALLENGES, ...DESIGNS].filter((c) => progress.challenges[c.id]?.passed).length;
-  const total = CHALLENGES.length + DESIGNS.length;
-  const list: Challenge[] = track === "challenges" ? CHALLENGES : DESIGNS;
+  const lists = { fix: FIX_PROBLEMS, real: REAL_PROBLEMS, design: DESIGN_PROBLEMS };
+  const all = Object.values(lists).flat();
+  const passed = all.filter((c) => progress.challenges[c.id]?.passed).length;
+  const total = all.length;
+  const list: Challenge[] = lists[track];
   const streak = currentStreak(progress.activeDays, today);
   const best = longestStreak(progress.activeDays);
   const hasAnything = progress.xp > 0 || progress.activeDays.length > 0 || designs.length > 0 || Object.keys(progress.challenges).length > 0;
@@ -61,10 +64,10 @@ export function ProgressView() {
         <EmptyBlock
           icon={Sparkles}
           title="No progress yet"
-          body="Run a simulation in the Lab or attempt a challenge. XP, streaks, scores and saved designs will show up here, all stored in this browser."
+          body="Your scores, streak and saved designs show up here after your first step."
         >
-          <Link href="/challenges" className={buttonVariants({ size: "sm" })}>
-            Browse challenges
+          <Link href="/roadmap" className={buttonVariants({ size: "sm" })}>
+            Start the learning path
           </Link>
           <Link href="/lab" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Open the Lab
@@ -78,10 +81,10 @@ export function ProgressView() {
   return (
     <div className="space-y-6">
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Sparkles} label="Total XP" value={progress.xp.toLocaleString()} sub="1 per score point, +50 on first pass" accent="bg-brand-violet/15 text-brand-violet" />
-        <StatTile icon={Flame} label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} sub={streak > 0 ? "Keep it going today" : "Run a simulation to start one"} accent="bg-status-warn/15 text-status-warn" />
-        <StatTile icon={CalendarDays} label="Longest streak" value={`${best} day${best === 1 ? "" : "s"}`} sub={`${progress.activeDays.length} active day${progress.activeDays.length === 1 ? "" : "s"} total`} accent="bg-brand-cyan/15 text-brand-cyan" />
-        <StatTile icon={Trophy} label="Problems solved" value={`${passed} / ${total}`} sub={passed === total ? "All cleared" : "Challenges and products"} accent="bg-status-ok/15 text-status-ok" />
+        <StatTile label="Total XP" value={progress.xp.toLocaleString()} sub="1 per score point, +50 on first pass" />
+        <StatTile label="Current streak" value={`${streak} day${streak === 1 ? "" : "s"}`} sub={streak > 0 ? "Keep it going today" : "Run a simulation to start one"} />
+        <StatTile label="Longest streak" value={`${best} day${best === 1 ? "" : "s"}`} sub={`${progress.activeDays.length} active day${progress.activeDays.length === 1 ? "" : "s"} total`} />
+        <StatTile label="Problems solved" value={`${passed} / ${total}`} sub={passed === total ? "All of them" : "Fix and design together"} />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-5">
@@ -92,7 +95,7 @@ export function ProgressView() {
         </section>
         <section className="surface space-y-1 rounded-2xl p-5 lg:col-span-2">
           <h2 className="text-sm font-semibold">Solved by difficulty</h2>
-          <p className="text-xs text-muted-foreground">Challenges and build problems together.</p>
+          <p className="text-xs text-muted-foreground">Fix and design problems together.</p>
           <DifficultyChart progress={progress} />
         </section>
       </div>
@@ -106,7 +109,7 @@ export function ProgressView() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Scores</h2>
           <div className="flex rounded-lg bg-white/[0.04] p-0.5 ring-1 ring-inset ring-border" role="group" aria-label="Track">
-            {(["challenges", "build"] as const).map((t) => (
+            {(["fix", "real", "design"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -117,7 +120,7 @@ export function ProgressView() {
                   track === t ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {t === "challenges" ? `Challenges (${CHALLENGES.length})` : `Build (${DESIGNS.length})`}
+                {{ fix: "Fix", real: "Real world", design: "Design" }[t]} ({lists[t].length})
               </button>
             ))}
           </div>
@@ -171,7 +174,7 @@ export function ProgressView() {
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">Saved designs ({designs.length})</h2>
         {designs.length === 0 ? (
-          <EmptyBlock icon={FolderOpen} title="No saved designs" body="Use Save in the Lab or in a challenge to keep a design here." />
+          <EmptyBlock icon={FolderOpen} title="No saved designs" body="Use Save in the Lab, or under More tools on a problem, to keep a design here." />
         ) : (
           <ul className="surface divide-y divide-border overflow-hidden rounded-2xl">
             {designs.map((d) => {
@@ -181,7 +184,7 @@ export function ProgressView() {
                   <div className="min-w-0 flex-1 basis-56">
                     <p className="truncate text-sm font-medium">{d.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {ch ? `${ch.mode === "build" ? "Build" : "Challenge"}: ${ch.title}` : "Lab"} · {d.graph.nodes.length} components · updated {fmtDate(d.updatedAt)}
+                      {ch ? ch.title : "Lab"} · {d.graph.nodes.length} components · updated {fmtDate(d.updatedAt)}
                     </p>
                   </div>
                   {confirmDelete === d.id ? (
@@ -223,14 +226,14 @@ export function ProgressView() {
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Award className="size-4 text-muted-foreground" aria-hidden="true" /> Start over
           </h2>
-          <p className="text-xs text-muted-foreground">Clears XP, streak and challenge scores. Saved designs are kept.</p>
+          <p className="text-xs text-muted-foreground">Clears XP, streak, scores, lessons read and your interview plan. Saved designs are kept.</p>
         </div>
         <Dialog>
           <DialogTrigger render={<Button variant="destructive" size="sm" />}>Reset progress</DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Reset all progress?</DialogTitle>
-              <DialogDescription>XP, streaks and best scores will be permanently erased from this browser. This can&apos;t be undone.</DialogDescription>
+              <DialogDescription>Your XP, streak, scores, lessons read, drill rounds and interview plan will be erased for good. This can&apos;t be undone.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>

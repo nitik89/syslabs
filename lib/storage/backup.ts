@@ -1,3 +1,5 @@
+import type { DrillRound } from "@/lib/drills";
+import { isPlan, type InterviewPlan } from "@/lib/plan";
 import { NODE_KINDS } from "@/lib/sim";
 import { xpFor, type ChallengeRecord, type ProgressState, type SavedDesign } from "./repo";
 
@@ -10,6 +12,11 @@ export interface BackupFile {
   exportedAt: string;
   designs: SavedDesign[];
   progress: ProgressState;
+  /** Lessons marked as read. Missing in backups made before lessons could be ticked off. */
+  lessons?: string[];
+  /** Interview plan and estimation rounds. Missing in backups made before they existed. */
+  plan?: InterviewPlan | null;
+  drills?: DrillRound[];
 }
 
 export class BackupError extends Error {
@@ -85,7 +92,11 @@ export function parseBackup(text: string): BackupFile {
   if (!Array.isArray(raw.designs)) throw new BackupError("The backup has no designs list.");
   const designs = raw.designs.map(checkDesign);
   const progress = checkProgress(raw.progress);
-  return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: isStr(raw.exportedAt) ? raw.exportedAt : "", designs, progress };
+  if (raw.lessons !== undefined && !(Array.isArray(raw.lessons) && raw.lessons.every(isStr))) throw new BackupError("The list of lessons read is malformed.");
+  if (raw.plan != null && !isPlan(raw.plan)) throw new BackupError("The interview plan is malformed.");
+  const isRound = (r: unknown) => isObj(r) && isStr(r.at) && isNum(r.right) && isNum(r.total);
+  if (raw.drills !== undefined && !(Array.isArray(raw.drills) && raw.drills.every(isRound))) throw new BackupError("The estimation rounds are malformed.");
+  return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: isStr(raw.exportedAt) ? raw.exportedAt : "", designs, progress, lessons: (raw.lessons as string[] | undefined) ?? [], plan: (raw.plan as InterviewPlan | undefined) ?? null, drills: (raw.drills as DrillRound[] | undefined) ?? [] };
 }
 
 /* -------------------------------- merging ------------------------------- */

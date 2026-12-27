@@ -1,0 +1,213 @@
+{
+  "id": "cache-that-kept-forgetting",
+  "order": 17,
+  "title": "The Cache That Kept Forgetting",
+  "difficulty": "Medium",
+  "category": "Facebook, September 2010",
+  "summary": "The cache throws its data away after five seconds, so everyone goes back to the database at once.",
+  "scenario": [
+    "Every page on a social network needs a few settings. They live in a database, with a cache in front so the database is rarely asked.",
+    "Someone changed how long the cache keeps things: just 5 seconds. Now servers keep finding the cache empty and all ask the database for the same settings again.",
+    "The database can't keep up, and requests are failing. Stop the flood without buying a much bigger database."
+  ],
+  "requirements": {
+    "functional": [
+      "Serve settings to every page",
+      "Keep the settings stored in the SQL database",
+      "Keep the cache in front of the database"
+    ],
+    "nonFunctional": [
+      "Handle 10,000 requests/s, 98% reads of a few hot settings",
+      "Error rate at or below 1%",
+      "Database load at or below 2,000 rps",
+      "No single points of failure",
+      "Cost under $1,900 / month"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "errors",
+      "label": "Error rate at or below 1%",
+      "metric": "errorRate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "db",
+      "label": "Database load at or below 2,000 rps",
+      "metric": "dbLoadRps",
+      "op": "<=",
+      "value": 2000
+    },
+    {
+      "id": "spof",
+      "label": "No single points of failure",
+      "metric": "spofCount",
+      "op": "==",
+      "value": 0
+    },
+    {
+      "id": "cost",
+      "label": "Monthly cost at or below $1,900",
+      "metric": "monthlyCost",
+      "op": "<=",
+      "value": 1900
+    }
+  ],
+  "startingDesign": {
+    "graph": {
+      "nodes": [
+        {
+          "id": "client-1",
+          "kind": "client",
+          "label": "People",
+          "config": {
+            "capacity": 0,
+            "latencyMs": 20,
+            "replicas": 1,
+            "costPerReplica": 0
+          }
+        },
+        {
+          "id": "loadBalancer-1",
+          "kind": "loadBalancer",
+          "label": "Load Balancer",
+          "config": {
+            "capacity": 20000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 25
+          }
+        },
+        {
+          "id": "appServer-1",
+          "kind": "appServer",
+          "label": "Web servers",
+          "config": {
+            "capacity": 1500,
+            "latencyMs": 15,
+            "replicas": 10,
+            "costPerReplica": 70
+          }
+        },
+        {
+          "id": "cache-1",
+          "kind": "cache",
+          "label": "Settings cache",
+          "config": {
+            "capacity": 50000,
+            "latencyMs": 1,
+            "replicas": 2,
+            "costPerReplica": 60,
+            "cacheSizeGb": 32,
+            "ttlSeconds": 5
+          }
+        },
+        {
+          "id": "sqlDb-1",
+          "kind": "sqlDb",
+          "label": "Settings DB",
+          "config": {
+            "capacity": 1000,
+            "latencyMs": 8,
+            "replicas": 2,
+            "costPerReplica": 200
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e:client-1->loadBalancer-1",
+          "source": "client-1",
+          "target": "loadBalancer-1"
+        },
+        {
+          "id": "e:loadBalancer-1->appServer-1",
+          "source": "loadBalancer-1",
+          "target": "appServer-1"
+        },
+        {
+          "id": "e:appServer-1->cache-1",
+          "source": "appServer-1",
+          "target": "cache-1"
+        },
+        {
+          "id": "e:appServer-1->sqlDb-1",
+          "source": "appServer-1",
+          "target": "sqlDb-1"
+        }
+      ]
+    },
+    "positions": {
+      "client-1": {
+        "x": 0,
+        "y": 100
+      },
+      "loadBalancer-1": {
+        "x": 280,
+        "y": 100
+      },
+      "appServer-1": {
+        "x": 560,
+        "y": 100
+      },
+      "cache-1": {
+        "x": 840,
+        "y": 20
+      },
+      "sqlDb-1": {
+        "x": 840,
+        "y": 180
+      }
+    }
+  },
+  "traffic": {
+    "rps": 10000,
+    "readRatio": 0.98,
+    "hotKeyFraction": 0.95,
+    "staticFraction": 0
+  },
+  "allowedComponents": [
+    "client",
+    "loadBalancer",
+    "appServer",
+    "cache",
+    "sqlDb",
+    "monitoring"
+  ],
+  "hints": [
+    "Run it and look at the cache's hit number. Almost every read is for the same few settings, so it should be about 90%. Why is it so much lower?",
+    "Double-click the cache and find how long it keeps an item (its TTL). Five seconds means every item is thrown away and fetched again, twelve times a minute.",
+    "Set the TTL to an hour. The hit ratio jumps to about 90%, and the database gets about a quarter of the load it has now."
+  ],
+  "scoring": {
+    "weights": {
+      "performance": 0.4,
+      "reliability": 0.3,
+      "cost": 0.15,
+      "architecture": 0.15
+    },
+    "latencyTargetMs": 45,
+    "costBudget": 1700
+  },
+  "explanation": [
+    "A cache only protects the database while it holds the data. If items expire too soon, most reads miss, and every miss is a database query.",
+    "Adding database copies would work, but it treats the symptom: you'd pay for several more machines to answer the same question again and again.",
+    "Keep items as long as the data can safely be a little old, and refresh them when the data changes. In a real system, also spread out expiry times and let only one server refetch a missing item, so they don't all rush in together."
+  ],
+  "realStory": {
+    "company": "Facebook",
+    "date": "September 2010",
+    "what": [
+      "Facebook was down or unreachable for many people for about 2.5 hours. It called this its worst outage in over four years.",
+      "A setting was changed to a value that its own checking system saw as invalid. Every client noticed and tried to fix it by asking the databases, which were hit by hundreds of thousands of queries a second.",
+      "Then it got worse. When a query failed, clients took that as another invalid value and deleted the cached copy, which caused even more queries. The databases could never catch up.",
+      "The team had to stop all traffic to the databases, which meant turning the site off, and then let people back in slowly."
+    ],
+    "simplified": "In this problem a short expiry time empties the cache. At Facebook, the clients deleted the cached values themselves.",
+    "source": {
+      "label": "Facebook's own report",
+      "url": "https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/"
+    }
+  }
+}

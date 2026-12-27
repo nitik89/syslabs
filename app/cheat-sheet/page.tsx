@@ -4,6 +4,25 @@ import { CATALOG } from "@/lib/sim";
 
 export const metadata: Metadata = { title: "Cheat sheet" };
 
+/** Plain meanings of the words used across lessons and problems. */
+const WORDS: Array<[string, string]> = [
+  ["Server", "A computer that answers requests. One can only handle so many at a time."],
+  ["Load balancer", "Shares requests between several servers and skips the ones that are down."],
+  ["Database", "Where the app's data is kept. Often the first part to be overloaded."],
+  ["Cache", "A small, fast memory that remembers recent answers, so the database isn't asked again."],
+  ["Hit ratio", "How often the cache already has the answer. 90% means 9 of 10 requests skip the database."],
+  ["CDN", "Copies of images and files kept close to users around the world."],
+  ["Queue", "A waiting line for work that can be done later, like sending an email."],
+  ["Worker", "A program that takes jobs from a queue and does them in the background."],
+  ["Replica", "An identical copy. More copies handle more traffic, and one can fail safely."],
+  ["Sharding", "Splitting data across several databases, each holding a part of it."],
+  ["Requests per second (rps)", "How much traffic arrives. The first number to ask for."],
+  ["Latency", "How long someone waits for an answer."],
+  ["p50 and p99", "Half of requests are faster than p50; 99 of 100 are faster than p99. p99 shows your unluckiest users."],
+  ["Throughput", "How many requests the system really answers each second."],
+  ["Single point of failure", "A part with no backup. If it stops, everything stops."],
+];
+
 /** Commonly cited approximate latencies (orders of magnitude, not benchmarks). */
 const LATENCY: Array<[string, string, number]> = [
   ["L1 cache reference", "1 ns", 0],
@@ -52,7 +71,7 @@ const CAPACITY_KINDS = ["loadBalancer", "appGateway", "appServer", "cache", "sql
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="surface overflow-hidden rounded-2xl">
-      <h2 className="border-b border-border px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</h2>
+      <h2 className="border-b border-border px-5 py-3 text-[15px] font-semibold">{title}</h2>
       <div className="p-5">{children}</div>
     </section>
   );
@@ -61,15 +80,28 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export default function CheatSheetPage() {
   return (
     <>
-      <PageHeader eyebrow="Cheat sheet" title="Numbers and formulas on one page" description="The estimates every design starts from. Approximate orders of magnitude, good enough for back-of-envelope maths." />
+      <PageHeader title="Cheat sheet" description="The words you'll meet, then the numbers and formulas behind every estimate." />
       <div className="mx-auto grid w-full max-w-[1280px] gap-5 px-6 pb-12 md:px-10 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <Card title="Words to know">
+            <dl className="grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              {WORDS.map(([word, meaning]) => (
+                <div key={word}>
+                  <dt className="text-[14px] font-semibold">{word}</dt>
+                  <dd className="text-[13px] leading-relaxed text-muted-foreground">{meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </div>
+
         <Card title="Latency numbers">
           <ul className="space-y-3">
             {LATENCY.map(([label, value, log]) => (
               <li key={label} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-3 text-[13px]">
                   <span>{label}</span>
-                  <span className="font-mono text-[12.5px] tabular-nums text-foreground">{value}</span>
+                  <span className="font-mono text-[13px] tabular-nums text-foreground">{value}</span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
                   <div className="h-full rounded-full bg-brand-blue" style={{ width: `${Math.max(3, (log / 9.3) * 100)}%` }} />
@@ -77,7 +109,7 @@ export default function CheatSheetPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[11.5px] text-muted-foreground">Bars use a log scale: each step right is roughly 10× slower.</p>
+          <p className="mt-4 text-[12px] text-muted-foreground">Bars use a log scale: each step right is roughly 10× slower.</p>
         </Card>
 
         <Card title="Formulas">
@@ -97,7 +129,7 @@ export default function CheatSheetPage() {
         <Card title="Capacity per replica in SysLab">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
+              <tr className="text-left text-[11px] text-muted-foreground">
                 <th className="pb-2 font-normal">Component</th>
                 <th className="pb-2 text-right font-normal">rps / replica</th>
                 <th className="pb-2 text-right font-normal">latency</th>
@@ -118,14 +150,14 @@ export default function CheatSheetPage() {
               })}
             </tbody>
           </table>
-          <p className="mt-3 text-[11.5px] text-muted-foreground">SQL databases: replicas add read capacity only. Every write still goes to one primary. Caches: the price is for 8 GB; doubling the memory costs about 41% more (32 GB is twice the price). In graded problems capacity, latency and cost are fixed: you scale with replicas, cache size or a different component.</p>
+          <p className="mt-3 text-[12px] text-muted-foreground">SQL databases: replicas add read capacity only. Every write still goes to one primary. Caches: the price is for 8 GB; doubling the memory costs about 41% more (32 GB is twice the price). In graded problems capacity, latency and cost are fixed: you scale with replicas, cache size or a different component.</p>
         </Card>
 
         <div className="grid gap-5">
           <Card title="Availability (the nines)">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-left font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
+                <tr className="text-left text-[11px] text-muted-foreground">
                   <th className="pb-2 font-normal">Uptime</th>
                   <th className="pb-2 text-right font-normal">Down per year</th>
                   <th className="pb-2 text-right font-normal">Down per month</th>

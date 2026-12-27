@@ -24,7 +24,7 @@ const LINE_COLORS = ["var(--status-warn)", "var(--brand-blue)", "var(--brand-cya
 function Tile({ label, value, tone }: { label: string; value: string; tone?: "ok" | "warn" | "crit" }) {
   return (
     <div className="flex min-w-0 items-baseline gap-1.5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p
         className={cn(
           "font-mono text-[14px] font-semibold tabular-nums",
@@ -47,7 +47,7 @@ function Section({ title, children, defaultOpen = true }: { title: string; child
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+        className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
       >
         {open ? <ChevronDown className="size-3" /> : <ChevronUp className="size-3 rotate-90" />} {title}
       </button>
@@ -59,7 +59,7 @@ function Section({ title, children, defaultOpen = true }: { title: string; child
 function ChartCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-w-0 rounded-xl border border-border bg-white/[0.02] p-2.5">
-      <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{title}</p>
+      <p className="mb-1 text-[11px] text-muted-foreground">{title}</p>
       {children}
     </div>
   );
@@ -207,7 +207,7 @@ export function RunConsole({
           }}
           className="group absolute inset-x-0 -top-1.5 z-20 hidden h-3 cursor-row-resize items-center justify-center outline-none lg:flex"
         >
-          <span className="h-1 w-12 rounded-full bg-white/15 transition-colors group-hover:bg-primary group-focus-visible:bg-primary" />
+          <span className="h-1 w-12 rounded-full bg-white/15 transition-colors group-hover:bg-brand-blue group-focus-visible:bg-brand-blue" />
         </div>
       )}
       {/* Tab bar + transport */}
@@ -223,8 +223,8 @@ export function RunConsole({
                 if (collapsed) onToggleCollapsed();
               }}
               className={cn(
-                "relative h-10 shrink-0 px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground",
-                tab === x.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary",
+                "relative h-10 shrink-0 px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground",
+                tab === x.id && "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-blue",
               )}
             >
               {x.label}
@@ -250,7 +250,7 @@ export function RunConsole({
                 value={t}
                 onChange={(e) => onSeek(Number(e.target.value))}
                 aria-label="Simulation time"
-                className="h-1 min-w-0 flex-1 cursor-pointer accent-[var(--primary)] sm:w-48 sm:flex-none"
+                className="h-1 min-w-0 flex-1 cursor-pointer accent-[var(--brand-blue)] sm:w-48 sm:flex-none"
               />
               <span className="w-12 font-mono text-[11px] tabular-nums text-muted-foreground">t={t}s</span>
             </>
@@ -269,10 +269,10 @@ export function RunConsole({
 
       {!collapsed && tab === "run" && timeline && tick && (
         <div className={cn("shrink-0 space-y-2 border-b border-border px-3 py-2.5", stale && "opacity-60")}>
-          {stale && <p className="text-[11.5px] text-status-warn">The design changed since this run. Run again to update.</p>}
+          {stale && <p className="text-[12px] text-status-warn">The design changed since this run. Run again to update.</p>}
           {status}
           {peak && peak.util > 1 && (
-            <p className="text-[12.5px] text-status-warn">
+            <p className="text-[13px] text-status-warn">
               Requests are queueing at{" "}
               <button type="button" onClick={() => onFocusNode(peak!.id)} className="font-semibold underline-offset-2 hover:underline">
                 {name(peak.id)}
@@ -281,13 +281,13 @@ export function RunConsole({
             </p>
           )}
           <div className="flex flex-wrap gap-x-5 gap-y-1">
-            <Tile label="p50" value={fmtLatency(tick.p50)} />
-            <Tile label="p95" value={fmtLatency(tick.p95)} />
-            <Tile label="p99" value={fmtLatency(tick.p99)} tone={tick.p99 >= 1000 ? "crit" : tick.p99 >= 300 ? "warn" : undefined} />
-            <Tile label="Errors" value={fmtPct(errRate, 2)} tone={errRate > 0.01 ? "crit" : errRate > 0 ? "warn" : "ok"} />
+            <Tile label="Typical wait (p50)" value={fmtLatency(tick.p50)} />
+            <Tile label="Slow (p95)" value={fmtLatency(tick.p95)} />
+            <Tile label="Slowest 1% (p99)" value={fmtLatency(tick.p99)} tone={tick.p99 >= 1000 ? "crit" : tick.p99 >= 300 ? "warn" : undefined} />
+            <Tile label="Failed requests" value={fmtPct(errRate, 2)} tone={errRate > 0.01 ? "crit" : errRate > 0 ? "warn" : "ok"} />
             <Tile label="Cost" value={`$${(monthlyCost / 730).toFixed(2)}/hr`} />
             <Tile label="Cache hits" value={hit === null ? "—" : fmtPct(hit, 0)} />
-            <Tile label="Throughput" value={`${fmtRps(tick.servedRps)}/s`} />
+            <Tile label="Answered" value={`${fmtRps(tick.servedRps)}/s`} />
           </div>
         </div>
       )}
@@ -295,13 +295,13 @@ export function RunConsole({
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {tab === "logs" ? (
             timeline ? (
-              <ol className="space-y-0.5 font-mono text-[11.5px]">
+              <ol className="space-y-0.5 font-mono text-[12px]">
                 {timeline.events
                   .filter((e) => e.t <= t)
                   .map((e, i) => (
                     <li key={i} className="flex gap-3">
                       <span className="w-10 shrink-0 text-right text-muted-foreground/70">{String(e.t).padStart(2, "0")}s</span>
-                      <span className={cn("w-12 shrink-0 uppercase", LEVEL_STYLE[e.level])}>{e.level}</span>
+                      <span className={cn("w-12 shrink-0 capitalize", LEVEL_STYLE[e.level])}>{e.level}</span>
                       {e.nodeId ? (
                         <button type="button" onClick={() => onFocusNode(e.nodeId!)} className="text-left hover:underline">
                           {e.message}
@@ -377,7 +377,7 @@ export function RunConsole({
                 <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full min-w-[560px] text-[12px]">
                     <thead>
-                      <tr className="border-b border-border bg-white/[0.02] text-left font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      <tr className="border-b border-border bg-white/[0.02] text-left text-[11px] text-muted-foreground">
                         <th className="px-3 py-2 font-normal">Component</th>
                         <th className="px-3 py-2 text-right font-normal">Load</th>
                         <th className="w-40 px-3 py-2 font-normal">Busy</th>
@@ -431,24 +431,24 @@ export function RunConsole({
                 <Section title="What to fix">
                   <ul className="space-y-1.5">
                     {tick.result.bottlenecks.map((b, i) => (
-                      <li key={`b-${b.nodeId}-${i}`} className="flex gap-2 rounded-lg border border-status-warn/25 bg-status-warn/[0.05] px-3 py-2 text-[12.5px]">
-                        <span className="font-mono text-[10.5px] font-semibold uppercase text-status-warn">Hot</span>
+                      <li key={`b-${b.nodeId}-${i}`} className="flex gap-2 rounded-lg border border-status-warn/25 bg-status-warn/[0.05] px-3 py-2 text-[13px]">
+                        <span className="text-[11px] font-semibold text-status-warn">Hot</span>
                         <button type="button" onClick={() => onFocusNode(b.nodeId)} className="text-left hover:underline">
                           {b.reason}
                         </button>
                       </li>
                     ))}
                     {tick.result.spofs.map((x, i) => (
-                      <li key={`s-${x.nodeId}-${i}`} className="flex gap-2 rounded-lg border border-status-crit/25 bg-status-crit/[0.05] px-3 py-2 text-[12.5px]">
-                        <span className="font-mono text-[10.5px] font-semibold uppercase text-status-crit">SPOF</span>
+                      <li key={`s-${x.nodeId}-${i}`} className="flex gap-2 rounded-lg border border-status-crit/25 bg-status-crit/[0.05] px-3 py-2 text-[13px]">
+                        <span className="text-[11px] font-semibold text-status-crit">SPOF</span>
                         <button type="button" onClick={() => onFocusNode(x.nodeId)} className="text-left hover:underline">
                           {x.reason}
                         </button>
                       </li>
                     ))}
                     {tick.result.issues.map((x, i) => (
-                      <li key={`i-${i}`} className="flex gap-2 rounded-lg border border-border bg-white/[0.02] px-3 py-2 text-[12.5px]">
-                        <span className="font-mono text-[10.5px] font-semibold uppercase text-muted-foreground">Note</span>
+                      <li key={`i-${i}`} className="flex gap-2 rounded-lg border border-border bg-white/[0.02] px-3 py-2 text-[13px]">
+                        <span className="text-[11px] font-semibold text-muted-foreground">Note</span>
                         <span>{x.message}</span>
                       </li>
                     ))}
@@ -459,11 +459,11 @@ export function RunConsole({
                 <Section title={`Why requests failed (${failures.length})`}>
                   <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
                     {failures.map((f) => (
-                      <li key={f.id} className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
+                      <li key={f.id} className="flex items-center gap-3 px-3 py-2 text-[13px]">
                         <button type="button" onClick={() => onFocusNode(f.id)} className="flex-1 text-left text-status-crit hover:underline">
                           {f.util > 1 ? `503 · ${name(f.id)} overloaded (${Math.round(f.util * 100)}% busy, requests time out in its queue)` : `${name(f.id)} has no route for this traffic`}
                         </button>
-                        <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">{fmtPct(f.share, 2)}</span>
+                        <span className="font-mono text-[12px] tabular-nums text-muted-foreground">{fmtPct(f.share, 2)}</span>
                       </li>
                     ))}
                   </ul>
@@ -481,7 +481,7 @@ function Empty() {
   return (
     <div className="flex h-full min-h-24 flex-col items-center justify-center gap-1 text-center">
       <p className="text-[13px] font-medium">No run yet</p>
-      <p className="text-[11.5px] text-muted-foreground">Press Run (⌘↵) to push 60 seconds of traffic through your design and watch latency, errors and load.</p>
+      <p className="text-[12px] text-muted-foreground">Press Run (⌘↵) to push 60 seconds of traffic through your design and watch latency, errors and load.</p>
     </div>
   );
 }

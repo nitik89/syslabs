@@ -3,8 +3,8 @@ import type { DesignDoc } from "@/lib/storage";
 
 /* Reference solutions for the fix-it challenges. Shown only when the player asks to reveal one. */
 
-export function n(id: string, kind: NodeKind, o: Partial<NodeConfig> = {}) {
-  return { id, kind, config: { ...CATALOG[kind].defaults, ...o } };
+export function n(id: string, kind: NodeKind, { label, ...o }: Partial<NodeConfig> & { label?: string } = {}) {
+  return { id, kind, ...(label ? { label } : {}), config: { ...CATALOG[kind].defaults, ...o } };
 }
 export function chain(...pairs: Array<[string, string]>) {
   return pairs.map(([s, t]) => ({ id: `e:${s}->${t}`, source: s, target: t }));
@@ -27,6 +27,89 @@ export function concert(lock: "redisLock" | "zookeeper", replicas: number): SimG
 
 /** One passing design per challenge. */
 export const SOLUTIONS: Record<string, SimGraph> = {
+  "login-shares-a-database": {
+    nodes: [
+      n("client-1", "client"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { label: "Login service", replicas: 5, handles: ["read"] }),
+      n("appServer-2", "appServer", { label: "Settings service", replicas: 2, handles: ["write"] }),
+      n("cache-1", "cache", { replicas: 2, cacheSizeGb: 32 }),
+      n("sqlDb-1", "sqlDb", { label: "Login DB", replicas: 2 }),
+      n("nosqlDb-1", "nosqlDb", { label: "Settings DB", replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["loadBalancer-1", "appServer-2"], ["appServer-1", "cache-1"], ["appServer-1", "sqlDb-1"], ["appServer-2", "nosqlDb-1"]),
+  },
+  "backlog-after-the-fix": {
+    nodes: [
+      n("client-1", "client"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { replicas: 8 }),
+      n("queue-1", "queue", { replicas: 2 }),
+      n("worker-1", "worker", { replicas: 5 }),
+      n("nosqlDb-1", "nosqlDb", { replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["appServer-1", "queue-1"], ["appServer-1", "nosqlDb-1"], ["queue-1", "worker-1"], ["worker-1", "nosqlDb-1"]),
+  },
+  "helper-that-broke-everything": {
+    nodes: [
+      n("client-1", "client"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { label: "Chat service", replicas: 5, handles: ["read"] }),
+      n("appServer-2", "appServer", { label: "Report collector", replicas: 5, handles: ["write"] }),
+      n("cache-1", "cache", { replicas: 2, cacheSizeGb: 32 }),
+      n("sqlDb-1", "sqlDb", { label: "Control DB", replicas: 2 }),
+      n("queue-1", "queue", { replicas: 2 }),
+      n("worker-1", "worker", { replicas: 4 }),
+      n("timeseriesDb-1", "timeseriesDb", { label: "Reports DB", replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["loadBalancer-1", "appServer-2"], ["appServer-1", "cache-1"], ["appServer-1", "sqlDb-1"], ["appServer-2", "queue-1"], ["queue-1", "worker-1"], ["worker-1", "timeseriesDb-1"]),
+  },
+  "cache-that-kept-forgetting": {
+    nodes: [
+      n("client-1", "client"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { replicas: 10 }),
+      n("cache-1", "cache", { replicas: 2, cacheSizeGb: 32, ttlSeconds: 3600 }),
+      n("sqlDb-1", "sqlDb", { replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["appServer-1", "cache-1"], ["appServer-1", "sqlDb-1"]),
+  },
+  "ad-that-worked-too-well": {
+    nodes: [
+      n("client-1", "client"),
+      n("cdn-1", "cdn"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { replicas: 6 }),
+      n("nosqlDb-1", "nosqlDb", { replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "cdn-1"], ["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["appServer-1", "nosqlDb-1"]),
+  },
+  "fifty-times-the-players": {
+    nodes: [
+      n("client-1", "client"),
+      n("loadBalancer-1", "loadBalancer", { replicas: 2 }),
+      n("appServer-1", "appServer", { replicas: 10 }),
+      n("nosqlDb-1", "nosqlDb", { replicas: 3 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "loadBalancer-1"], ["loadBalancer-1", "appServer-1"], ["appServer-1", "nosqlDb-1"]),
+  },
+  "first-monday-back": {
+    nodes: [
+      n("client-1", "client"),
+      n("apiGateway-1", "apiGateway", { replicas: 3 }),
+      n("appServer-1", "appServer", { replicas: 4, autoscaleMax: 20 }),
+      n("cache-1", "cache", { replicas: 2, cacheSizeGb: 16 }),
+      n("nosqlDb-1", "nosqlDb", { replicas: 2 }),
+      n("monitoring-1", "monitoring"),
+    ],
+    edges: chain(["client-1", "apiGateway-1"], ["apiGateway-1", "appServer-1"], ["appServer-1", "cache-1"], ["appServer-1", "nosqlDb-1"]),
+  },
   "overloaded-database": {
     nodes: [
       n("client-1", "client"),

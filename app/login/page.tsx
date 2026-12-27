@@ -16,7 +16,7 @@ const PERKS = [
 export default function LoginPage() {
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-12">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-border md:grid-cols-2">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-border md:grid-cols-2">
         <aside className="relative hidden flex-col justify-between gap-8 bg-sidebar/70 p-8 md:flex">
           <div className="bg-dots pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
           <div className="relative">

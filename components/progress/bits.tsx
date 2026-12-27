@@ -4,16 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { localDay } from "@/lib/storage";
 
-export function StatTile({ icon: Icon, label, value, sub, accent }: { icon: LucideIcon; label: string; value: string; sub?: string; accent: string }) {
+export function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="surface rounded-2xl p-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className={cn("flex size-7 items-center justify-center rounded-lg", accent)}>
-          <Icon className="size-3.5" aria-hidden="true" />
-        </span>
-        {label}
-      </div>
-      <p className="mt-3 font-mono text-2xl font-semibold tracking-tight">{value}</p>
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
     </div>
   );

@@ -90,7 +90,7 @@ function ScoreRing({ value, passed }: { value: number; passed: boolean }) {
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-mono text-lg font-bold leading-none">{value}</span>
-        <span className="text-[9px] text-muted-foreground">/ 100</span>
+        <span className="text-[11px] text-muted-foreground">/ 100</span>
       </span>
     </div>
   );
@@ -101,7 +101,7 @@ export function ScoreCard({ score, stale }: { score: ChallengeScore; stale: bool
     <section
       className={cn(
         "space-y-3 rounded-2xl border p-4",
-        score.passed ? "border-status-ok/35 bg-gradient-to-br from-status-ok/10 to-transparent" : "surface",
+        score.passed ? "border-status-ok/35 bg-status-ok/[0.06]" : "surface",
         stale && "opacity-60",
       )}
       aria-label="Challenge score"

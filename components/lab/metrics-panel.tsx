@@ -18,7 +18,7 @@ export function SimulatedTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border border-brand-violet/30 bg-brand-violet/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-brand-violet",
+        "inline-flex items-center gap-1 rounded-md border border-border bg-white/[0.03] px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground",
         className,
       )}
       title="Computed by SysLab's deterministic model, not measured on real infrastructure."
@@ -31,9 +31,9 @@ export function SimulatedTag({ className }: { className?: string }) {
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "ok" | "warn" | "crit" }) {
   return (
     <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className={cn("mt-0.5 font-mono text-[15px] font-semibold", tone && STATUS_TEXT[tone])}>{value}</p>
-      {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }

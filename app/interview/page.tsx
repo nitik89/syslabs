@@ -8,9 +8,8 @@ export default function InterviewPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Mock interviews"
-        title="45 minutes, one system, one twist"
-        description="Write the requirements, estimate the load, design it on the canvas, then handle the interviewer's twist. You get a scorecard against the E4, E5 and E6 bar."
+        title="Mock interviews"
+        description="45 minutes to design one system, with a surprise halfway through. You get a scorecard at the end. Best after stage 5 of the learning path."
       />
       <div className="mx-auto w-full max-w-[1280px] px-6 pb-12 md:px-10">
         <InterviewList />

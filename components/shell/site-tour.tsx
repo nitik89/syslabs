@@ -2,51 +2,38 @@
 
 import { useRouter } from "next/navigation";
 import { WorkspaceTour, type Step } from "@/components/challenges/workspace-tour";
+import { PATH } from "@/lib/path";
 
-export const SITE_TOUR_DONE_KEY = "syslab:site-tour-done";
+const SITE_TOUR_DONE_KEY = "syslab:site-tour-done";
+/** Dispatched on window by any page that offers the tour; the app shell opens it. */
+export const OPEN_TOUR_EVENT = "syslab:open-tour";
 
-/** The first-visit tour of the whole site: what each section is for, then straight into the first problem. */
+/** The tour of the whole site: one card per section, then straight into the first step. */
 const SITE_STEPS: Step[] = [
   {
     target: "center",
-    title: "Welcome to SysLab 👋",
-    body: "Learn system design by doing it. You draw how an app is built (servers, databases, caches), send real-looking traffic through it, and watch what breaks. No sign-up needed: your progress saves in this browser.",
-    example: "Most people start with a 2-minute problem: a website slowed down by its database.",
+    title: "Welcome to SysLab",
+    body: "Every app is made of parts: servers, databases, caches. System design is choosing the parts and how they connect. Here you draw it, send traffic through it, and see what breaks.",
   },
   {
-    target: "nav-/learn",
-    title: "Learn the ideas",
-    body: "30 short lessons, each with a diagram and a worked example: caching, databases, queues, load balancing and more. No prior knowledge assumed.",
+    target: "nav-/roadmap",
+    title: "Learn: follow the steps",
+    body: "Everything in one order. Read a short lesson, fix a broken system that needs that idea, then design one yourself. No experience needed.",
   },
   {
     target: "nav-/challenges",
-    title: "Fix broken systems",
-    body: "A system is failing in production. Find out why and fix it by adding or changing components. The best place to start.",
+    title: "Practice: pick any problem",
+    body: "All the problems in one place, for when you want to choose for yourself, plus mock interviews and estimation drills. Real world, next to it, has outages that really happened.",
   },
   {
-    target: "nav-/build",
-    title: "Design products from scratch",
-    body: "Build a shopping app, a chat app, a video feed… from a blank canvas, with real requirements and a budget.",
+    target: "nav-/lab",
+    title: "Lab: try your own ideas",
+    body: "An empty canvas with every component. Nothing is graded.",
   },
   {
-    target: "nav-/interview",
-    title: "Practise real interviews",
-    body: "A timed, 45-minute mock interview: requirements, estimates, a design, and a surprise twist halfway through. You get a scorecard at the end.",
-  },
-  {
-    target: "nav-/review",
-    title: "Remember what you learn",
-    body: "A few flashcards a day, timed so they come back just before you'd forget them.",
-  },
-  {
-    target: "stats",
-    title: "Track your progress",
-    body: "Your daily streak, XP and problems solved. Sign in (free) to keep them across devices, get a public profile and join the leaderboard.",
-  },
-  {
-    target: "center",
-    title: "Ready?",
-    body: "Start with the first problem. A short guided tour shows you every control on the canvas, and “Solve it with me” builds the answer with you step by step.",
+    target: "nav-/progress",
+    title: "Progress: see how far you've come",
+    body: "Your scores, streak and saved designs. They stay in this browser unless you sign in.",
   },
 ];
 
@@ -58,8 +45,8 @@ export function SiteTour({ open, onClose }: { open: boolean; onClose: () => void
       onClose={onClose}
       steps={SITE_STEPS}
       doneKey={SITE_TOUR_DONE_KEY}
-      endLabel="Start the first problem"
-      onEnd={() => router.push("/challenges/overloaded-database")}
+      endLabel="Start step 1"
+      onEnd={() => router.push(PATH[0].href as Parameters<typeof router.push>[0])}
     />
   );
 }
